@@ -1788,7 +1788,16 @@ fn interval_parts(iv: &ast::Interval) -> Option<(i64, i64, i64)> {
             // `WEEK` is not one of the standard leading fields, and Postgres does not error on it
             // — `INTERVAL '1' WEEK` evaluates to **one second** (verified on PG 16), not seven
             // days. Engines that disagree about a spelling are exactly what this must not guess at.
-            if matches!(field, ast::DateTimeField::Week(_)) {
+            // Likewise `INTERVAL '1' MICROSECOND`: DuckDB reads it, Postgres rejects it as a syntax
+            // error (measured), so it stays opaque; the sub-second units are read only in the text.
+            if matches!(
+                field,
+                ast::DateTimeField::Week(_)
+                    | ast::DateTimeField::Microsecond
+                    | ast::DateTimeField::Microseconds
+                    | ast::DateTimeField::Millisecond
+                    | ast::DateTimeField::Milliseconds
+            ) {
                 return None;
             }
             scale(text.trim().parse::<i64>().ok()?, field)
@@ -1808,8 +1817,18 @@ fn interval_parts(iv: &ast::Interval) -> Option<(i64, i64, i64)> {
 }
 
 pub(crate) fn unit_field(word: &str) -> Option<ast::DateTimeField> {
+    // The short sub-second spellings first: stripping the plural `s` would turn `ms` into `m`, which
+    // Postgres reads as minutes. Both engines that take units in the text, Postgres and DuckDB, read
+    // these the same way (measured: `'2 ms'` is two milliseconds, `'1 us'` one microsecond on both).
+    match word.to_ascii_lowercase().as_str() {
+        "us" | "usec" | "usecs" => return Some(ast::DateTimeField::Microsecond),
+        "ms" | "msec" | "msecs" => return Some(ast::DateTimeField::Millisecond),
+        _ => {}
+    }
     Some(
         match word.trim_end_matches('s').to_ascii_lowercase().as_str() {
+            "microsecond" => ast::DateTimeField::Microsecond,
+            "millisecond" => ast::DateTimeField::Millisecond,
             "year" => ast::DateTimeField::Year,
             "month" | "mon" => ast::DateTimeField::Month,
             "week" => ast::DateTimeField::Week(None),
@@ -1832,6 +1851,10 @@ fn scale(n: i64, field: &ast::DateTimeField) -> Option<(i64, i64, i64)> {
         ast::DateTimeField::Hour => (0, 0, n.checked_mul(3_600)?.checked_mul(M)?),
         ast::DateTimeField::Minute => (0, 0, n.checked_mul(60)?.checked_mul(M)?),
         ast::DateTimeField::Second => (0, 0, n.checked_mul(M)?),
+        ast::DateTimeField::Millisecond | ast::DateTimeField::Milliseconds => {
+            (0, 0, n.checked_mul(1_000)?)
+        }
+        ast::DateTimeField::Microsecond | ast::DateTimeField::Microseconds => (0, 0, n),
         _ => return None,
     })
 }
