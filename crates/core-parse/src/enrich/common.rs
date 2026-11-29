@@ -1164,8 +1164,8 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 f,
                 "Use a filtered COUNT",
                 "Count the matching rows directly.",
-                "`COUNT(*) FILTER (WHERE c)` (Postgres/SQLite), or `SUM(c)` on MySQL and MariaDB, \
-                 which have no `FILTER` clause but where a boolean is 1/0.",
+                "`COUNT(*) FILTER (WHERE c)` (Postgres/SQLite), or `SUM((c) IS TRUE)` on MySQL and \
+                 MariaDB, which have no `FILTER` clause but where `IS TRUE` is 1 or 0.",
                 "Shorter and states the intent: a count of matching rows.",
                 "COUNT(*) FILTER (WHERE active)",
             )],
