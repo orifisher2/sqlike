@@ -30,9 +30,10 @@ on:
         type: boolean
         default: false
 
+# Read-only by default: the build jobs run third-party code (the Rust toolchain and cache
+# actions) and need nothing more. Only the publish job gets write and OIDC rights (SH8).
 permissions:
-  contents: write
-  id-token: write # npm trusted publishing (OIDC) and its provenance attestation
+  contents: read
 
 env:
   RUSTFLAGS: '-C strip=symbols'
@@ -62,11 +63,13 @@ jobs:
             target: x86_64-pc-windows-msvc
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # No version tags upstream, so a commit on master; `toolchain` names what `@stable` did.
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 2026-11-15
         with:
+          toolchain: stable
           targets: ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ matrix.target }}
       # See release-mcp.yml: `--locked` is what stops five jobs resolving five graphs at tag
@@ -80,7 +83,7 @@ jobs:
           [ "${{ matrix.key }}" = "win32-x64" ] && ext=".exe"
           mkdir -p dist
           cp "target/${{ matrix.target }}/release/sqlike$ext" "dist/sqlike-${{ matrix.key }}$ext"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.key }}
           path: dist/*
@@ -90,25 +93,36 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'push' || inputs.publish }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write # the GitHub Release
+      id-token: write # npm trusted publishing (OIDC) and its provenance attestation
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Trusted publishing needs npm 11.5.1 or later, which current Node 24 releases ship.
           node-version: '24'
       - name: Collect binaries
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true
       - name: Resolve version
         id: ver
         shell: bash
+        # The input reaches the shell as data, not as script text, and only a plain version goes on
+        # to name packages and tags (SH10).
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            v="${{ inputs.version }}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            v="$INPUT_VERSION"
           else
             v="${GITHUB_REF_NAME#cli-v}"
+          fi
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::not a version: $v"
+            exit 1
           fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Populate packages
