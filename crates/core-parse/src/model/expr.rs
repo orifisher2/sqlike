@@ -272,6 +272,12 @@ pub const AGGREGATE_ORDER_KEY: &str = "order by";
 /// a one-element array of NULL in `ARRAY[(SELECT ..)]`), so the two must never share a name.
 pub const ARRAY_CONSTRUCTOR: &str = "array of";
 
+/// The names of `x OP ANY (array)` and `x OP ALL (array)`, written as calls of `x`, the array and
+/// the operator: no SQL call can have them (they contain a space), and two that differ in the
+/// operator, the quantifier or either operand are different calls. The subquery forms are written
+/// out as `EXISTS` instead (`translate::quantified`).
+pub const QUANTIFIED_ARRAY: [&str; 2] = ["any array", "all array"];
+
 /// Whether a call carries its own `ORDER BY` (see [`AGGREGATE_ORDER_KEY`]).
 pub fn has_own_order(args: &[Expr]) -> bool {
     args.iter().any(

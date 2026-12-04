@@ -12,7 +12,7 @@ use super::dml::{Assignment, Delete, Insert, InsertSource, Update};
 use super::expr::{
     is_deterministic, BinaryOp, ColumnRef, Expr, FnKind, FrameBound, FrameUnits, Literal,
     PlaceholderKind, SourceId, UnaryOp, WildcardModifiers, WindowFrame, WindowSpec,
-    AGGREGATE_ORDER_KEY, ARRAY_CONSTRUCTOR,
+    AGGREGATE_ORDER_KEY, ARRAY_CONSTRUCTOR, QUANTIFIED_ARRAY,
 };
 use super::name::{Name, Span, TableName};
 use super::query::{Analyzed, Cte, Query};
@@ -1254,14 +1254,27 @@ fn quantified(
     all: bool,
     span: Span,
 ) -> Option<Expr> {
-    let ast::Expr::Subquery(query) = right else {
-        return None;
-    };
     let op = map_binop(op)?;
     let x = tr_expr(left);
     if !is_deterministic(&x) {
         return None;
     }
+    let ast::Expr::Subquery(query) = right else {
+        // An array (`x = ANY (a.codes)`, `x = ANY (ARRAY[..])`): kept as one call, which equals
+        // itself and its respellings and nothing else.
+        let array = tr_expr(right);
+        if !is_deterministic(&array) {
+            return None;
+        }
+        return Some(Expr::Function {
+            kind: FnKind::Scalar,
+            name: Name::new(QUANTIFIED_ARRAY[usize::from(all)], false),
+            args: vec![x, array, Expr::Literal(Literal::Text(format!("{op:?}")))],
+            distinct: false,
+            over: None,
+            span,
+        });
+    };
     let mut rel = tr_query_as_relation(query);
     let single_named = match &rel {
         Relation::Stage(s) => {
