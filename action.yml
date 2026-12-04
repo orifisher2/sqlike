@@ -172,8 +172,10 @@ runs:
         # The CLI owns the gate: its exit code is the verdict and is propagated unchanged. The
         # annotator only renders, so the two can never disagree about whether the build fails.
         set +e
-        npx -y "@sqlike/cli@${CLI_VERSION}" check "${files[@]}" \
-          --json --dialect "$DIALECT" --fail-on "$FAIL_ON" "${schema[@]}" \
+        # Flags first, then `--`: a file named like a flag (`--remote=x.sql`) is otherwise read as one,
+        # and that one would send the query and the key elsewhere (SH16).
+        npx -y "@sqlike/cli@${CLI_VERSION}" check \
+          --json --dialect "$DIALECT" --fail-on "$FAIL_ON" "${schema[@]}" -- "${files[@]}" \
           > /tmp/sqlike-out.jsonl
         code=$?
         set -e
@@ -224,8 +226,9 @@ runs:
           fi
 
           set +e
-          out=$(npx -y "@sqlike/cli@${CLI_VERSION}" diff /tmp/sqlike-base.sql "$f" \
-                  --dialect "$DIALECT" --remote "$SQLIKE_URL" "${schema[@]}" "${columns[@]}" 2>&1)
+          out=$(npx -y "@sqlike/cli@${CLI_VERSION}" diff \
+                  --dialect "$DIALECT" --remote "$SQLIKE_URL" "${schema[@]}" "${columns[@]}" \
+                  -- /tmp/sqlike-base.sql "$f" 2>&1)
           code=$?
           set -e
           printf '%s\n%s\n' "--- $f" "$out"

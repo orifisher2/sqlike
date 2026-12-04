@@ -13,7 +13,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             "If you need substring or token matching, use SQLite full-text search.",
             "Create an `fts5` virtual table over the column and query it with `MATCH`.",
             "FTS5 is indexed, unlike a leading-wildcard `LIKE` scan.",
-            "CREATE VIRTUAL TABLE t_fts USING fts5(name)",
+            "CREATE VIRTUAL TABLE t_fts USING fts5(col)",
         )),
 
         "large-in-list" => common::large_in_list(remedy(
@@ -75,7 +75,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Make the value well-defined.",
                 "Add the column to `GROUP BY`, or wrap it in an aggregate such as `MAX(col)`.",
                 "The result no longer depends on which row SQLite happens to pick.",
-                "SELECT dept, MAX(name) FROM emp GROUP BY dept",
+                "SELECT k, MAX(col) FROM t GROUP BY k",
             ),
         ),
 
@@ -218,8 +218,8 @@ fn expr_index() -> Remedy {
     remedy(
         "Or add an expression index",
         "Index the expression itself.",
-        "`CREATE INDEX idx_lower_email ON t (lower(email))`.",
-        "SQLite can index an expression, so `lower(email) = 'x'` seeks the index.",
-        "CREATE INDEX idx_lower_email ON t (lower(email))",
+        "`CREATE INDEX idx_lower_col ON t (lower(col))`.",
+        "SQLite can index an expression, so `lower(col) = 'x'` seeks the index.",
+        "CREATE INDEX idx_lower_col ON t (lower(col))",
     )
 }

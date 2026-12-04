@@ -5,6 +5,18 @@
 use super::{apply_remedy, remedy, resolve_remedy, Finding, Parts, Remedy};
 use crate::result::LIMIT_TIES_MESSAGE;
 
+/// The finding's own table and column, for a remedy that names them rather than an invented one.
+fn on(f: &Finding) -> Option<(&str, &str)> {
+    let s = f.subject.as_ref()?;
+    Some((s.table.as_str(), s.column.as_deref()?))
+}
+
+/// `CREATE INDEX ON <table> (<column>)` for the finding's subject, or a pattern without one.
+fn index_on(f: &Finding) -> String {
+    let (t, c) = on(f).unwrap_or(("t", "col"));
+    format!("CREATE INDEX ON {t} ({c})")
+}
+
 /// Hand-written rich parts for a finding, or `None` to fall back to a dialect override / derive.
 pub(super) fn rich(f: &Finding) -> Option<Parts> {
     Some(match f.rule.as_str() {
@@ -20,12 +32,12 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 f,
                 "List the columns explicitly",
                 "Name only the columns the query actually reads.",
-                "Replace `*` with the column list, for example `id, email`, then delete the ones \
+                "Replace `*` with the column list, for example `a, b`, then delete the ones \
                  this query does not use.",
                 "Naming the columns pins the result shape against schema changes. Deleting the \
                  unused ones is what lets an index cover the query — writing out today's full \
                  list asks for exactly what `*` did.",
-                "SELECT id, email FROM users",
+                "SELECT a, b FROM t",
             )],
         },
 
@@ -309,7 +321,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Restrict the update to the rows you mean.",
                 "Add a `WHERE` that selects only the target rows, for example `WHERE id = :id`.",
                 "Only the intended rows change.",
-                "UPDATE t SET status = 'x' WHERE id = :id",
+                "UPDATE t SET col = 'x' WHERE id = :id",
             )],
         },
 
@@ -326,7 +338,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Identify the row by its key when you mean a single row.",
                 "Add the primary key to the `WHERE`, for example `WHERE id = :id`.",
                 "The statement affects exactly the intended row.",
-                "UPDATE t SET status = 'x' WHERE id = :id",
+                "UPDATE t SET col = 'x' WHERE id = :id",
             )],
         },
 
@@ -388,10 +400,13 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 remedy(
                     "Rephrase as a positive set",
                     "If the allowed set is small and known, list what you want instead.",
-                    "Replace `status <> 'done'` with `status IN ('open', 'pending')` when the \
-                     allowed values are known.",
+                    &format!(
+                        "Replace `{c} <> ...` with `{c} IN (...)`, listing the values you want, \
+                         when they are known.",
+                        c = on(f).map_or("col", |(_, c)| c)
+                    ),
                     "An `IN` of the wanted values seeks a few index ranges, unlike `<>`.",
-                    "WHERE status IN ('open', 'pending')",
+                    &format!("WHERE {} IN (...)", on(f).map_or("col", |(_, c)| c)),
                 ),
             ],
         },
@@ -425,10 +440,13 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             remedies: vec![remedy(
                 "Match the index prefix, or add a matching index",
                 "Filter on the leading column too, or index the column you actually filter.",
-                "Add the index's first column to the `WHERE`, or `CREATE INDEX t_b ON t(b)` for the \
-                 column you filter.",
+                &format!(
+                    "Add the index's first column to the `WHERE`, or `{}` for the column you \
+                     filter.",
+                    index_on(f)
+                ),
                 "The filter then lines up with an index the engine can seek.",
-                "CREATE INDEX t_b ON t(b)",
+                &index_on(f),
             )],
         },
 
@@ -443,9 +461,11 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             remedies: vec![remedy(
                 "Add an index on the filtered column",
                 "Index the column the query filters on.",
-                "Create an index on the filtered column, for example on `status`.",
+                &on(f).map_or("Create an index on the filtered column.".into(), |(t, c)| {
+                    format!("Create an index on `{t}.{c}`.")
+                }),
                 "The engine seeks to the matching rows instead of scanning.",
-                "CREATE INDEX t_status ON t(status)",
+                &index_on(f),
             )],
         },
 
@@ -860,7 +880,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Reference the column by name, not its position.",
                 "Replace `ORDER BY 1` with the column's name.",
                 "Naming the column survives changes to the SELECT list.",
-                "ORDER BY created_at",
+                "ORDER BY col",
             )],
         },
 
@@ -1085,7 +1105,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Remove the `GROUP BY` for per-row output, or group by the column you meant to \
                  collapse on.",
                 "The query then aggregates real groups instead of single rows.",
-                "SELECT dept, SUM(x) FROM t GROUP BY dept",
+                "SELECT k, SUM(x) FROM t GROUP BY k",
             )],
         },
 
@@ -1167,7 +1187,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "`COUNT(*) FILTER (WHERE c)` (Postgres/SQLite), or `SUM((c) IS TRUE)` on MySQL and \
                  MariaDB, which have no `FILTER` clause but where `IS TRUE` is 1 or 0.",
                 "Shorter and states the intent: a count of matching rows.",
-                "COUNT(*) FILTER (WHERE active)",
+                "COUNT(*) FILTER (WHERE c)",
             )],
         },
 
@@ -1439,7 +1459,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Drop the condition, or give it a concrete pattern; apply it conditionally if the \
                  term is optional.",
                 "The query stops scanning for a filter that matches everything.",
-                "WHERE name LIKE 'term%'",
+                "WHERE col LIKE 'term%'",
             )],
         },
 
@@ -2077,7 +2097,7 @@ pub(super) fn leading_wildcard(substring: Remedy) -> Parts {
                 "A prefix-only pattern such as `'term%'` can use a normal index.",
                 "Rewrite `'%term'` as `'term%'` when matching the start of the value is enough.",
                 "A prefix match seeks into the B-tree instead of scanning every row.",
-                "WHERE name LIKE 'term%'",
+                "WHERE col LIKE 'term%'",
             ),
             substring,
         ],
@@ -2262,17 +2282,18 @@ pub(super) fn non_sargable(expr_index: Remedy) -> Parts {
         what: "A function or arithmetic wraps a column in `WHERE`/`JOIN`, so an index on that \
                column cannot be used."
             .into(),
-        why: "The index stores the raw column value. Once it is wrapped in an expression the engine \
+        why:
+            "The index stores the raw column value. Once it is wrapped in an expression the engine \
               must compute the expression for every row and scan."
-            .into(),
+                .into(),
         remedies: vec![
             remedy(
                 "Compare the bare column",
                 "Move the function off the column.",
-                "Rewrite `WHERE lower(email) = 'x'` as `WHERE email = 'x'` when the data is already \
+                "Rewrite `WHERE lower(col) = 'x'` as `WHERE col = 'x'` when the data is already \
                  normalized, or store a normalized column.",
                 "A bare column matches the index directly.",
-                "WHERE email = 'x'",
+                "WHERE col = 'x'",
             ),
             expr_index,
         ],

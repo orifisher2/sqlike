@@ -13,7 +13,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             "If you genuinely need `'%term%'`, index the column for substring matching.",
             "Create a `pg_trgm` GIN index on the column.",
             "The trigram index makes arbitrary substring matches seekable instead of a full scan.",
-            "CREATE INDEX ON t USING gin (name gin_trgm_ops)",
+            "CREATE INDEX ON t USING gin (col gin_trgm_ops)",
         )),
 
         "large-in-list" => common::large_in_list(remedy(
@@ -87,7 +87,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Every SELECT column must be grouped or inside an aggregate.",
                 "Add the column to `GROUP BY`, or wrap it in an aggregate such as `MAX(col)`.",
                 "The query is then valid and its result is well-defined.",
-                "SELECT dept, MAX(name) FROM emp GROUP BY dept",
+                "SELECT k, MAX(col) FROM t GROUP BY k",
             ),
         ),
 
@@ -172,8 +172,8 @@ fn expr_index() -> Remedy {
     remedy(
         "Or add an expression index",
         "Index the expression itself so the wrapped predicate is seekable.",
-        "`CREATE INDEX ON t (lower(email))` for the exact expression in the predicate.",
-        "Postgres can index an expression, so `lower(email) = 'x'` seeks the index.",
-        "CREATE INDEX ON t (lower(email))",
+        "`CREATE INDEX ON t (lower(col))` for the exact expression in the predicate.",
+        "Postgres can index an expression, so `lower(col) = 'x'` seeks the index.",
+        "CREATE INDEX ON t (lower(col))",
     )
 }

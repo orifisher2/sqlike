@@ -92,7 +92,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             "If you need substring or word matching, use SQL Server full-text search.",
             "Create a full-text index and query it with `CONTAINS` or `FREETEXT`.",
             "Full-text search is indexed, unlike a leading-wildcard `LIKE` scan.",
-            "CREATE FULLTEXT INDEX ON t(name) KEY INDEX pk_t",
+            "CREATE FULLTEXT INDEX ON t(col) KEY INDEX pk_t",
         )),
 
         "large-in-list" => common::large_in_list(remedy(
@@ -154,7 +154,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Every SELECT column must be grouped or inside an aggregate.",
                 "Add the column to `GROUP BY`, or wrap it in an aggregate such as `MAX(col)`.",
                 "The query is then valid.",
-                "SELECT dept, MAX(name) FROM emp GROUP BY dept",
+                "SELECT k, MAX(col) FROM t GROUP BY k",
             ),
         ),
 
@@ -213,8 +213,8 @@ fn expr_index() -> Remedy {
     remedy(
         "Or add a persisted computed column and index it",
         "SQL Server cannot index an expression directly, so materialize it.",
-        "Add `ALTER TABLE t ADD email_lower AS lower(email) PERSISTED`, then index `email_lower`.",
+        "Add `ALTER TABLE t ADD col_lower AS lower(col) PERSISTED`, then index `col_lower`.",
         "The persisted computed column is indexable, so the predicate can seek.",
-        "ALTER TABLE t ADD email_lower AS lower(email) PERSISTED",
+        "ALTER TABLE t ADD col_lower AS lower(col) PERSISTED",
     )
 }

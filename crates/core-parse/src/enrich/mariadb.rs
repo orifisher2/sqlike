@@ -36,7 +36,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
              words — MariaDB has no ngram parser, so true substring search needs a different \
              design (a reversed-string index, or a trigram table).",
             "Full-text search is indexed, unlike a leading-wildcard `LIKE` scan.",
-            "ALTER TABLE t ADD FULLTEXT(name)",
+            "ALTER TABLE t ADD FULLTEXT(col)",
         )),
 
         "large-in-list" => common::large_in_list(remedy(
@@ -160,7 +160,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Make the value well-defined.",
                 "Add the column to `GROUP BY`, or wrap it in an aggregate such as `MAX(col)`.",
                 "The result no longer depends on which row the engine happens to pick.",
-                "SELECT dept, MAX(name) FROM emp GROUP BY dept",
+                "SELECT k, MAX(col) FROM t GROUP BY k",
             ),
         ),
 
@@ -223,9 +223,9 @@ fn expr_index() -> Remedy {
         "Or index a generated column",
         "MariaDB cannot index an expression directly; store it in a generated column and index \
          that.",
-        "`ALTER TABLE t ADD email_lower VARCHAR(255) AS (lower(email)) VIRTUAL;` then \
-         `CREATE INDEX idx_email_lower ON t (email_lower)`, and query the generated column.",
+        "`ALTER TABLE t ADD col_lower VARCHAR(255) AS (lower(col)) VIRTUAL;` then \
+         `CREATE INDEX idx_col_lower ON t (col_lower)`, and query the generated column.",
         "An indexed generated column makes the wrapped predicate seekable.",
-        "ALTER TABLE t ADD email_lower VARCHAR(255) AS (lower(email)) VIRTUAL",
+        "ALTER TABLE t ADD col_lower VARCHAR(255) AS (lower(col)) VIRTUAL",
     )
 }

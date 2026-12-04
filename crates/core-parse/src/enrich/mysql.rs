@@ -29,7 +29,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             "Add a `FULLTEXT` index and query it with `MATCH(col) AGAINST(...)`, using an ngram \
              parser for substring matches.",
             "Full-text search is indexed, unlike a leading-wildcard `LIKE` scan.",
-            "ALTER TABLE t ADD FULLTEXT(name)",
+            "ALTER TABLE t ADD FULLTEXT(col)",
         )),
 
         "large-in-list" => common::large_in_list(remedy(
@@ -127,7 +127,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Every SELECT column must be grouped or inside an aggregate.",
                 "Add the column to `GROUP BY`, or wrap it in an aggregate such as `MAX(col)`.",
                 "The query is then valid under ONLY_FULL_GROUP_BY.",
-                "SELECT dept, MAX(name) FROM emp GROUP BY dept",
+                "SELECT k, MAX(col) FROM t GROUP BY k",
             ),
         ),
 
@@ -212,8 +212,8 @@ fn expr_index() -> Remedy {
     remedy(
         "Or add a functional index (MySQL 8+)",
         "Index the expression with a functional key part.",
-        "`CREATE INDEX idx_lower_email ON t ((lower(email)))` (note the double parentheses).",
+        "`CREATE INDEX idx_lower_col ON t ((lower(col)))` (note the double parentheses).",
         "A MySQL 8 functional index makes the wrapped predicate seekable.",
-        "CREATE INDEX idx_lower_email ON t ((lower(email)))",
+        "CREATE INDEX idx_lower_col ON t ((lower(col)))",
     )
 }
