@@ -230,8 +230,11 @@ pub fn kind(name: &str, arity: usize, dialect: Dialect) -> FnKind {
     if dialect == Dialect::Sqlite && arity >= 2 && matches!(name, "max" | "min") {
         return FnKind::Scalar;
     }
-    // Not a call anyone wrote: one key of an aggregate's own `ORDER BY`.
-    if name == super::expr::AGGREGATE_ORDER_KEY {
+    // Not calls anyone wrote: one key of an aggregate's own `ORDER BY`, and `ARRAY[..]`.
+    if matches!(
+        name,
+        super::expr::AGGREGATE_ORDER_KEY | super::expr::ARRAY_CONSTRUCTOR
+    ) {
         return FnKind::Scalar;
     }
     if aggregates(dialect).contains(&name) || ordered_set(dialect).contains(&name) {

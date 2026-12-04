@@ -267,6 +267,11 @@ pub enum Expr {
 /// It contains a space, so no SQL call can be written with it.
 pub const AGGREGATE_ORDER_KEY: &str = "order by";
 
+/// The name `ARRAY[a, b]` is modelled under, as a call over its elements. It contains a space for
+/// the same reason: `ARRAY(SELECT ..)` is a different value (no rows give an empty array there and
+/// a one-element array of NULL in `ARRAY[(SELECT ..)]`), so the two must never share a name.
+pub const ARRAY_CONSTRUCTOR: &str = "array of";
+
 /// Whether a call carries its own `ORDER BY` (see [`AGGREGATE_ORDER_KEY`]).
 pub fn has_own_order(args: &[Expr]) -> bool {
     args.iter().any(

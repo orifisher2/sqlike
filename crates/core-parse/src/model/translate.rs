@@ -12,7 +12,7 @@ use super::dml::{Assignment, Delete, Insert, InsertSource, Update};
 use super::expr::{
     is_deterministic, BinaryOp, ColumnRef, Expr, FnKind, FrameBound, FrameUnits, Literal,
     PlaceholderKind, SourceId, UnaryOp, WildcardModifiers, WindowFrame, WindowSpec,
-    AGGREGATE_ORDER_KEY,
+    AGGREGATE_ORDER_KEY, ARRAY_CONSTRUCTOR,
 };
 use super::name::{Name, Span, TableName};
 use super::query::{Analyzed, Cte, Query};
@@ -953,6 +953,16 @@ fn tr_expr(e: &ast::Expr) -> Expr {
         // `(a, b)` — a row constructor. Left opaque it carried the aliases in its text, so the same
         // tuple written against two aliases never compared equal.
         ast::Expr::Tuple(items) => Expr::Tuple(items.iter().map(tr_expr).collect()),
+        // `ARRAY[a, b]`, and DuckDB's `[a, b]`: a value its elements decide, in their order. Left
+        // opaque, a query building one was not equal to itself.
+        ast::Expr::Array(a) => Expr::Function {
+            kind: FnKind::Scalar,
+            name: Name::new(ARRAY_CONSTRUCTOR, false),
+            args: a.elem.iter().map(tr_expr).collect(),
+            distinct: false,
+            over: None,
+            span: conv_span(e.span()),
+        },
         ast::Expr::BinaryOp {
             left,
             op: ast::BinaryOperator::Spaceship,
