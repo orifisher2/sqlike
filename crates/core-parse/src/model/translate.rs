@@ -32,6 +32,88 @@ const PLACEHOLDER_SOURCE: SourceId = SourceId(0);
 /// beyond any real query (expressions nest well under 50 deep) yet safely under the stack budget.
 const MAX_EXPR_DEPTH: u32 = 256;
 
+/// One query level's `WINDOW` definitions, by name.
+type WindowDefs = Vec<(String, Option<WindowSpec>)>;
+
+thread_local! {
+    /// The `WINDOW` definitions in scope, one frame per query level, resolved to their specs
+    /// (`None` where a definition cannot be resolved). A name is looked up in the innermost frame
+    /// only: a subquery cannot use its outer query's window names.
+    static WINDOWS: std::cell::RefCell<Vec<WindowDefs>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Puts a query level's `WINDOW` definitions in scope until dropped.
+struct WindowScope;
+
+impl WindowScope {
+    fn of(sel: &ast::Select) -> Self {
+        let mut defs: WindowDefs = Vec::new();
+        for nw in &sel.named_window {
+            let lookup = |n: &ast::Ident| window_in(&defs, n);
+            let spec = match &nw.1 {
+                ast::NamedWindowExpr::NamedWindow(base) => lookup(base),
+                ast::NamedWindowExpr::WindowSpec(ws) => refine(ws, lookup),
+            };
+            defs.push((name_of(&nw.0).normalized(), spec));
+        }
+        Self::push(defs)
+    }
+
+    /// A query's `ORDER BY` sees no window names: DuckDB rejects `ORDER BY .. OVER w` (measured),
+    /// and the empty frame keeps an enclosing query's `w` out of reach.
+    fn none() -> Self {
+        Self::push(Vec::new())
+    }
+
+    fn push(defs: WindowDefs) -> Self {
+        WINDOWS.with(|w| w.borrow_mut().push(defs));
+        WindowScope
+    }
+}
+
+impl Drop for WindowScope {
+    fn drop(&mut self) {
+        WINDOWS.with(|w| w.borrow_mut().pop());
+    }
+}
+
+fn window_in(defs: &[(String, Option<WindowSpec>)], name: &ast::Ident) -> Option<WindowSpec> {
+    let name = name_of(name).normalized();
+    defs.iter().rev().find(|(n, _)| *n == name)?.1.clone()
+}
+
+fn window_named(name: &ast::Ident) -> Option<WindowSpec> {
+    WINDOWS.with(|w| window_in(w.borrow().last()?, name))
+}
+
+/// `(w ORDER BY ..)`, a window built on a named one, as the standard defines it: it takes `w`'s
+/// `PARTITION BY`, and `w`'s `ORDER BY` unless it has its own, and its frame is its own. It may not
+/// partition again, nor order a `w` that orders, nor copy a `w` with a frame (each an error on
+/// Postgres), so those, and an unknown `w`, are `None`.
+fn refine(
+    ws: &ast::WindowSpec,
+    lookup: impl Fn(&ast::Ident) -> Option<WindowSpec>,
+) -> Option<WindowSpec> {
+    let own = tr_window_spec(ws);
+    let Some(base) = &ws.window_name else {
+        return Some(own);
+    };
+    let base = lookup(base)?;
+    let conflicts = !own.partition_by.is_empty()
+        || base.frame.is_some()
+        || (!base.order_by.is_empty() && !own.order_by.is_empty());
+    (!conflicts).then_some(WindowSpec {
+        partition_by: base.partition_by,
+        order_by: if own.order_by.is_empty() {
+            base.order_by
+        } else {
+            own.order_by
+        },
+        frame: own.frame,
+    })
+}
+
 thread_local! {
     static EXPR_DEPTH: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
     static DEPTH_EXCEEDED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -116,6 +198,7 @@ fn tr_query_body(q: &ast::Query) -> Relation {
 }
 
 fn tr_query_body_at(q: &ast::Query, depth: u32) -> Relation {
+    let _windows = WindowScope::none();
     let mut rel = tr_relation(&q.body, depth);
     attach_order_limit(&mut rel, q);
     rel
@@ -133,7 +216,10 @@ fn tr_relation(body: &ast::SetExpr, depth: u32) -> Relation {
         return Relation::Stage(Box::default());
     }
     match body {
-        ast::SetExpr::Select(sel) => Relation::Stage(Box::new(tr_select(sel))),
+        ast::SetExpr::Select(sel) => {
+            let _windows = WindowScope::of(sel);
+            Relation::Stage(Box::new(tr_select(sel)))
+        }
         ast::SetExpr::Query(inner) => tr_query_body_at(inner, depth + 1),
         // `BY NAME` matches the branches by column name and not by position, and on DuckDB it
         // unions the two **sets** of names, filling a branch's missing column with NULL: measured,
@@ -1609,17 +1695,24 @@ fn tr_function(func: &ast::Function) -> Expr {
             (args, distinct)
         }
     };
-    let over = func.over.as_ref().map(|w| match w {
-        ast::WindowType::WindowSpec(ws) => tr_window_spec(ws),
-        // A named window reaches us as an *empty* spec: the reference is never resolved to its
-        // `WINDOW` definition. `row_producer_eq` declines any stage carrying a `WINDOW` clause for
-        // exactly that reason — see `varq-equalizer::window_frame`.
-        ast::WindowType::NamedWindow(_) => WindowSpec {
-            partition_by: Vec::new(),
-            order_by: Vec::new(),
-            frame: None,
-        },
-    });
+    // A window named in the query's `WINDOW` clause is its definition; one that cannot be resolved
+    // leaves the call opaque, never compared as some other window.
+    let over = match &func.over {
+        None => None,
+        Some(w) => {
+            let spec = match w {
+                ast::WindowType::WindowSpec(ws) => refine(ws, window_named),
+                ast::WindowType::NamedWindow(name) => window_named(name),
+            };
+            let Some(spec) = spec else {
+                return Expr::Opaque {
+                    sql: func.to_string(),
+                    span: None,
+                };
+            };
+            Some(spec)
+        }
+    };
     let call = Expr::Function {
         kind: FnKind::Unknown,
         name: object_name_last(&func.name),
