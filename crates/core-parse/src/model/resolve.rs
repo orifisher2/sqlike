@@ -451,8 +451,17 @@ impl Resolver<'_> {
                     name,
                     args,
                     alias,
+                    alias_columns,
                     source_id,
+                    columns,
                 } => {
+                    *columns = table_function_columns(
+                        name,
+                        args.len(),
+                        alias,
+                        alias_columns,
+                        self.dialect,
+                    );
                     let prior = *source_id;
                     let id = self.fresh_id();
                     *source_id = id;
@@ -474,7 +483,9 @@ impl Resolver<'_> {
                         id,
                         prior,
                         name: Some(visible),
-                        columns: None, // function output columns not modeled
+                        columns: columns
+                            .as_ref()
+                            .map(|c| c.iter().map(|n| (n.clone(), Type::Unknown)).collect()),
                         renames: HashMap::new(),
                         opaque: true,
                     });
@@ -999,6 +1010,36 @@ impl Resolver<'_> {
 /// projection item, so unqualified references to them resolve. `None` if any item can't be named
 /// (a `*` wildcard, or an expression with no alias), leaving the source unenumerated so a caller
 /// binds unqualified references structurally rather than reporting a spurious "absent".
+/// The output columns of `generate_series` and `unnest` in FROM, where Postgres and DuckDB
+/// (`varq-verify::table_function_columns`) name them one way; `None` elsewhere, and for any other
+/// function, whose columns stay unknown. `generate_series` has one column; `unnest` one per array
+/// on Postgres, and DuckDB takes one array. A column list names them. Without one, a lone column
+/// is named after the alias on Postgres (`AS gs` is `gs` and only `gs`); DuckDB answers to the
+/// alias and to the function's name, which one column name cannot say. Without an alias it is
+/// the function's name on both.
+fn table_function_columns(
+    name: &Name,
+    args: usize,
+    alias: &Option<Name>,
+    alias_columns: &[Name],
+    dialect: Dialect,
+) -> Option<Vec<String>> {
+    let function = name.normalized();
+    let width = match (function.as_str(), dialect) {
+        ("generate_series", Dialect::Postgres | Dialect::Duckdb) => 1,
+        ("unnest", Dialect::Postgres) => args,
+        ("unnest", Dialect::Duckdb) if args == 1 => 1,
+        _ => return None,
+    };
+    let names: Vec<String> = match (alias_columns, alias, dialect) {
+        ([_, ..], _, _) => alias_columns.iter().map(Name::normalized).collect(),
+        ([], Some(a), Dialect::Postgres) => vec![a.normalized()],
+        ([], None, _) => vec![function],
+        _ => return None,
+    };
+    (names.len() == width).then_some(names)
+}
+
 fn derived_columns(subquery: &Relation) -> Option<Vec<(String, Type)>> {
     match subquery {
         Relation::Stage(s) => {

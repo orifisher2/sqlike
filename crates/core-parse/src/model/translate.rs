@@ -799,6 +799,36 @@ fn tr_constraint(c: &ast::JoinConstraint) -> JoinConstraint {
     }
 }
 
+fn alias_columns(alias: Option<&ast::TableAlias>) -> Vec<Name> {
+    alias
+        .iter()
+        .flat_map(|a| a.columns.iter().map(|c| name_of(&c.name)))
+        .collect()
+}
+
+/// `WITH ORDINALITY` (or BigQuery's `WITH OFFSET`) adds a column the model does not carry, so such
+/// a call is named apart, with a space no SQL function name has, and never meets the plain call.
+fn table_function(
+    name: Name,
+    args: Vec<Expr>,
+    alias: Option<&ast::TableAlias>,
+    numbered: bool,
+) -> From {
+    let name = if numbered {
+        Name::new(format!("{} with ordinality", name.normalized()), false)
+    } else {
+        name
+    };
+    From::Relation(RelationRef::TableFunction {
+        name,
+        args,
+        alias: alias.map(|a| name_of(&a.name)),
+        alias_columns: alias_columns(alias),
+        source_id: PLACEHOLDER_SOURCE,
+        columns: None,
+    })
+}
+
 fn tr_table_factor(tf: &ast::TableFactor) -> From {
     match tf {
         // `name(args) AS a` is a table-valued function; a bare `name` is a base table.
@@ -806,40 +836,46 @@ fn tr_table_factor(tf: &ast::TableFactor) -> From {
             name,
             alias,
             args: Some(targs),
+            with_ordinality,
             ..
-        } => From::Relation(RelationRef::TableFunction {
-            name: object_name_last(name),
-            args: targs.args.iter().map(tr_function_arg).collect(),
-            alias: alias.as_ref().map(|a| name_of(&a.name)),
-            source_id: PLACEHOLDER_SOURCE,
-        }),
+        } => table_function(
+            object_name_last(name),
+            targs.args.iter().map(tr_function_arg).collect(),
+            alias.as_ref(),
+            *with_ordinality,
+        ),
         ast::TableFactor::Table { name, alias, .. } => From::Relation(RelationRef::BaseTable {
             name: object_name_to_table(name),
             alias: alias.as_ref().map(|a| name_of(&a.name)),
-            alias_columns: alias
-                .iter()
-                .flat_map(|a| a.columns.iter().map(|c| name_of(&c.name)))
-                .collect(),
+            alias_columns: alias_columns(alias.as_ref()),
             span: object_name_span(name),
             source_id: PLACEHOLDER_SOURCE,
             binding: None,
         }),
         ast::TableFactor::Function {
-            name, args, alias, ..
-        } => From::Relation(RelationRef::TableFunction {
-            name: object_name_last(name),
-            args: args.iter().map(tr_function_arg).collect(),
-            alias: alias.as_ref().map(|a| name_of(&a.name)),
-            source_id: PLACEHOLDER_SOURCE,
-        }),
+            name,
+            args,
+            alias,
+            with_ordinality,
+            ..
+        } => table_function(
+            object_name_last(name),
+            args.iter().map(tr_function_arg).collect(),
+            alias.as_ref(),
+            *with_ordinality,
+        ),
         ast::TableFactor::UNNEST {
-            array_exprs, alias, ..
-        } => From::Relation(RelationRef::TableFunction {
-            name: Name::new("unnest", false),
-            args: array_exprs.iter().map(tr_expr).collect(),
-            alias: alias.as_ref().map(|a| name_of(&a.name)),
-            source_id: PLACEHOLDER_SOURCE,
-        }),
+            array_exprs,
+            alias,
+            with_offset,
+            with_ordinality,
+            ..
+        } => table_function(
+            Name::new("unnest", false),
+            array_exprs.iter().map(tr_expr).collect(),
+            alias.as_ref(),
+            *with_ordinality || *with_offset,
+        ),
         ast::TableFactor::Derived {
             lateral,
             subquery,

@@ -159,12 +159,16 @@ pub enum RelationRef {
     },
     /// A table-valued function in FROM. Its `args` are implicitly LATERAL — they may
     /// reference preceding FROM items — so a comma-join with one is not a Cartesian product.
-    /// Output columns aren't modeled (treated as an unknown-schema source).
     TableFunction {
         name: Name,
         args: Vec<Expr>,
         alias: Option<Name>,
+        /// `AS g (a, b)`: the names given to its output columns, in order.
+        alias_columns: Vec<Name>,
         source_id: SourceId,
+        /// Its output columns, normalized, in order: set by resolve where it can name them,
+        /// `None` where they are unknown.
+        columns: Option<Vec<String>>,
     },
 }
 
