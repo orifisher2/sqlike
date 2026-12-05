@@ -64,6 +64,18 @@ pub fn text_definitely_lt(x: &str, y: &str) -> bool {
     run(xb) == run(yb) && xb[i] < yb[i]
 }
 
+/// Whether a `CHAR` comparison on `dialect` ignores trailing spaces, so `'a'` and `'a '` can be one
+/// value there even though the default collation compares text exactly. Measured per engine in
+/// `varq-verify::char_padding`: Postgres pads, SQLite and DuckDB do not.
+pub fn char_pads(dialect: Dialect) -> bool {
+    matches!(dialect, Dialect::Postgres)
+}
+
+/// Two strings that differ only by trailing spaces, which a padding `CHAR` comparison equates.
+pub fn differ_only_by_trailing_spaces(x: &str, y: &str) -> bool {
+    x != y && x.trim_end_matches(' ') == y.trim_end_matches(' ')
+}
+
 /// Whether the dialect's **default** collation compares text exactly, so literals differing in bytes
 /// differ in value.
 ///
