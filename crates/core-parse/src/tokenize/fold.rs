@@ -7,6 +7,7 @@
 
 use serde_json::Value;
 
+use super::algebra::{column, eval, flipped, range};
 use super::Lines;
 use crate::Dialect;
 
@@ -27,14 +28,19 @@ pub(super) fn fold(sql: &str, dialect: Dialect) -> String {
     let lines = Lines::of(sql);
     let mut edits = Vec::new();
     each_query(&json, &mut |q| {
-        if let Some(edit) = unneeded_row_limit(q, sql, &lines) {
+        if let Some((start, end)) = unneeded_row_limit(q, sql, &lines) {
+            edits.push((start, end, String::new()));
+        }
+    });
+    each_select(&json, &mut |select| {
+        if let Some(edit) = filter_no_row_passes(select, sql, &lines) {
             edits.push(edit);
         }
     });
     let mut out = sql.to_string();
-    edits.sort_by_key(|e: &(usize, usize)| std::cmp::Reverse(e.0));
-    for (start, end) in edits {
-        out.replace_range(start..end, "");
+    edits.sort_by_key(|e: &(usize, usize, String)| std::cmp::Reverse(e.0));
+    for (start, end, text) in edits {
+        out.replace_range(start..end, &text);
     }
     out
 }
@@ -49,6 +55,20 @@ fn each_query(v: &Value, f: &mut dyn FnMut(&Value)) {
             o.values().for_each(|x| each_query(x, f));
         }
         Value::Array(a) => a.iter().for_each(|x| each_query(x, f)),
+        _ => {}
+    }
+}
+
+/// Every `SELECT` in the statement, a set operation's branches included.
+fn each_select(v: &Value, f: &mut dyn FnMut(&Value)) {
+    match v {
+        Value::Object(o) => {
+            if let Some(select) = o.get("Select") {
+                f(select);
+            }
+            o.values().for_each(|x| each_select(x, f));
+        }
+        Value::Array(a) => a.iter().for_each(|x| each_select(x, f)),
         _ => {}
     }
 }
@@ -89,6 +109,100 @@ fn unneeded_row_limit(q: &Value, sql: &str, lines: &Lines) -> Option<(usize, usi
     clause_around(sql, start, end, keyword)
 }
 
+/// Step 2: a `WHERE` over nothing but literal `VALUES` rows that no row passes becomes `1 = 0`:
+/// the byte range of the filter and its replacement. Only integer comparisons of a `VALUES` column
+/// with a literal, under `AND` and `OR`, are evaluated; anything else leaves the query as it is.
+fn filter_no_row_passes(
+    select: &Value,
+    sql: &str,
+    lines: &Lines,
+) -> Option<(usize, usize, String)> {
+    let filter = &select["selection"];
+    if filter.is_null() {
+        return None;
+    }
+    let [from] = select["from"].as_array()?.as_slice() else {
+        return None;
+    };
+    if from["joins"].as_array().is_some_and(|j| !j.is_empty()) {
+        return None;
+    }
+    let derived = &from["relation"]["Derived"];
+    let alias = &derived["alias"];
+    let name = |ident: &Value| column(&serde_json::json!({ "Identifier": ident }));
+    let names: Vec<String> = alias["columns"]
+        .as_array()?
+        .iter()
+        .map(|c| name(&c["name"]))
+        .collect::<Option<_>>()?;
+    let source = name(&alias["name"])?;
+    let mut any = false;
+    for row in literal_rows(&derived["subquery"])? {
+        any |= holds(filter, &source, &names, row)?;
+    }
+    if any {
+        return None;
+    }
+    let (start, end) = range(sql, lines, filter)?;
+    Some((start, end, "1 = 0".to_string()))
+}
+
+/// Whether `e` holds on `row`, or `None` when it is not something this decides exactly.
+fn holds(e: &Value, source: &str, names: &[String], row: &[Value]) -> Option<bool> {
+    if let Some(inner) = e.get("Nested") {
+        return holds(inner, source, names, row);
+    }
+    let b = e.get("BinaryOp")?;
+    let op = b["op"].as_str()?;
+    let (l, r) = (&b["left"], &b["right"]);
+    match op {
+        "And" => return Some(holds(l, source, names, row)? && holds(r, source, names, row)?),
+        "Or" => return Some(holds(l, source, names, row)? || holds(r, source, names, row)?),
+        _ => {}
+    }
+    // An integer literal, or a column of these rows.
+    let value = |v: &Value| -> Option<i64> {
+        if let Some(n) = eval(v) {
+            return Some(n);
+        }
+        let col = column(v)?;
+        // A qualifier other than the rows' own could name an outer query's column.
+        if let Some(parts) = v.get("CompoundIdentifier").and_then(Value::as_array) {
+            let [qualifier, _] = parts.as_slice() else {
+                return None;
+            };
+            if column(&serde_json::json!({ "Identifier": qualifier }))? != source {
+                return None;
+            }
+        }
+        eval(&row[names.iter().position(|n| *n == col)?])
+    };
+    flipped(op)?;
+    let (x, y) = (value(l)?, value(r)?);
+    Some(match op {
+        "Gt" => x > y,
+        "GtEq" => x >= y,
+        "Lt" => x < y,
+        "LtEq" => x <= y,
+        "Eq" => x == y,
+        _ => x != y,
+    })
+}
+
+/// The rows of a subquery that is literal `VALUES` and nothing else.
+fn literal_rows(sub: &Value) -> Option<Vec<&[Value]>> {
+    let quiet = sub["with"].is_null()
+        && sub["fetch"].is_null()
+        && sub["limit_clause"].is_null()
+        && sub["order_by"].is_null();
+    let rows: Vec<&[Value]> = sub["body"]["Values"]["rows"]
+        .as_array()?
+        .iter()
+        .map(|r| r["content"].as_array().map(Vec::as_slice))
+        .collect::<Option<_>>()?;
+    (quiet && rows.iter().all(|r| r.iter().all(is_literal))).then_some(rows)
+}
+
 /// The number of rows `body` returns when it is a `SELECT` of plain columns and literals over
 /// literal `VALUES` rows only, with nothing that could add or drop a row.
 fn literal_row_count(body: &Value) -> Option<usize> {
@@ -110,19 +224,7 @@ fn literal_row_count(body: &Value) -> Option<usize> {
     if from["joins"].as_array().is_some_and(|j| !j.is_empty()) {
         return None;
     }
-    let sub = &from["relation"]["Derived"]["subquery"];
-    let quiet = sub["with"].is_null()
-        && sub["fetch"].is_null()
-        && sub["limit_clause"].is_null()
-        && sub["order_by"].is_null();
-    let rows = sub["body"]["Values"]["rows"].as_array()?;
-    (quiet
-        && rows.iter().all(|r| {
-            r["content"]
-                .as_array()
-                .is_some_and(|c| c.iter().all(is_literal))
-        }))
-    .then_some(rows.len())
+    literal_rows(&from["relation"]["Derived"]["subquery"]).map(|rows| rows.len())
 }
 
 /// A projection item that maps one row to one row: `*`, a column, a literal, or either aliased.
@@ -235,5 +337,37 @@ mod tests {
         }
         let my = "SELECT a FROM (VALUES ROW(1), ROW(2)) AS t (a) LIMIT 5";
         assert_eq!(fold(my, Dialect::Mysql), my, "Postgres only (D3)");
+    }
+
+    #[test]
+    fn a_filter_no_literal_row_passes_is_false() {
+        assert_eq!(
+            pg("SELECT * FROM (VALUES (10, 1), (30, 3)) AS t1 (X, Y) WHERE X > 50"),
+            "SELECT * FROM (VALUES (10, 1), (30, 3)) AS t1 (X, Y) WHERE 1 = 0"
+        );
+        assert_eq!(
+            pg("SELECT a FROM (VALUES (1, 2)) AS t (a, b) WHERE (t.a = 2 OR b > 5) AND a < 9"),
+            "SELECT a FROM (VALUES (1, 2)) AS t (a, b) WHERE 1 = 0"
+        );
+        // In a set operation's branch, as `testEmptyIntersect` has it.
+        assert_eq!(
+            pg("SELECT 1 INTERSECT SELECT x FROM (VALUES (10)) AS t (x) WHERE x > 50"),
+            "SELECT 1 INTERSECT SELECT x FROM (VALUES (10)) AS t (x) WHERE 1 = 0"
+        );
+    }
+
+    /// A row that passes, a NULL, text, a function, an outer column, a second source: it stays.
+    #[test]
+    fn a_filter_it_cannot_decide_stays() {
+        for sql in [
+            "SELECT * FROM (VALUES (10, 1), (30, 3)) AS t1 (X, Y) WHERE X > 20",
+            "SELECT * FROM (VALUES (10), (NULL)) AS t (x) WHERE x > 50",
+            "SELECT * FROM (VALUES ('a')) AS t (x) WHERE x = 'b'",
+            "SELECT * FROM (VALUES (10)) AS t (x) WHERE abs(x) > 50",
+            "SELECT * FROM u WHERE EXISTS (SELECT 1 FROM (VALUES (10)) AS t (x) WHERE u.x > 50)",
+            "SELECT * FROM (VALUES (10)) AS t (x), u WHERE x > 50",
+        ] {
+            assert_eq!(pg(sql), sql, "{sql}");
+        }
     }
 }

@@ -129,7 +129,7 @@ struct Canon<'a> {
 }
 
 /// An integer literal's value, through `Nested` and integer `+ - *`.
-fn eval(v: &Value) -> Option<i64> {
+pub(super) fn eval(v: &Value) -> Option<i64> {
     if let Some(n) = v.pointer("/Value/value/Number/0").and_then(Value::as_str) {
         return integral(n);
     }
@@ -162,7 +162,7 @@ fn integral(n: &str) -> Option<i64> {
     whole.parse().ok()
 }
 
-fn flipped(op: &str) -> Option<&'static str> {
+pub(super) fn flipped(op: &str) -> Option<&'static str> {
     Some(match op {
         "Gt" => "Lt",
         "GtEq" => "LtEq",
@@ -187,7 +187,7 @@ fn symbol(op: &str) -> Option<&'static str> {
 }
 
 /// A bare column: `seats` or `t.seats`, with its name.
-fn column(v: &Value) -> Option<String> {
+pub(super) fn column(v: &Value) -> Option<String> {
     let ident = match v {
         Value::Object(o) if o.contains_key("Identifier") => o.get("Identifier")?,
         Value::Object(o) => o.get("CompoundIdentifier")?.as_array()?.last()?,
@@ -355,39 +355,8 @@ impl Canon<'_> {
         Some(self.sql[s..e].to_string())
     }
 
-    /// The byte range the leaves of `v` cover, widened to keep parentheses balanced.
     fn range(&self, v: &Value) -> Option<(usize, usize)> {
-        let mut spans = Vec::new();
-        leaf_spans(v, &mut spans);
-        let at = |p: &Value| -> Option<usize> {
-            Some(self.lines.byte_at(
-                self.sql,
-                p.get("line")?.as_u64()?,
-                p.get("column")?.as_u64()?,
-            ))
-        };
-        let mut start = usize::MAX;
-        let mut end = 0;
-        for s in spans {
-            start = start.min(at(s.get("start")?)?);
-            end = end.max(at(s.get("end")?)?);
-        }
-        if start >= end {
-            return None;
-        }
-        // A `Nested` operand's parentheses are not leaves: take in each one the range opens or
-        // closes.
-        loop {
-            let t = &self.sql[start..end];
-            let (open, close) = (t.matches('(').count(), t.matches(')').count());
-            if close > open {
-                start = self.sql[..start].rfind('(')?;
-            } else if open > close {
-                end += self.sql[end..].find(')')? + 1;
-            } else {
-                return Some((start, end));
-            }
-        }
+        range(self.sql, &self.lines, v)
     }
 
     fn replace(&mut self, v: &Value, text: String) -> bool {
@@ -399,6 +368,37 @@ impl Canon<'_> {
         }
         self.edits.push((start, end, text));
         true
+    }
+}
+
+/// The byte range the leaves of `v` cover in `sql`, widened to keep parentheses balanced.
+pub(super) fn range(sql: &str, lines: &Lines, v: &Value) -> Option<(usize, usize)> {
+    let mut spans = Vec::new();
+    leaf_spans(v, &mut spans);
+    let at = |p: &Value| -> Option<usize> {
+        Some(lines.byte_at(sql, p.get("line")?.as_u64()?, p.get("column")?.as_u64()?))
+    };
+    let mut start = usize::MAX;
+    let mut end = 0;
+    for s in spans {
+        start = start.min(at(s.get("start")?)?);
+        end = end.max(at(s.get("end")?)?);
+    }
+    if start >= end {
+        return None;
+    }
+    // A `Nested` operand's parentheses are not leaves: take in each one the range opens or
+    // closes.
+    loop {
+        let t = &sql[start..end];
+        let (open, close) = (t.matches('(').count(), t.matches(')').count());
+        if close > open {
+            start = sql[..start].rfind('(')?;
+        } else if open > close {
+            end += sql[end..].find(')')? + 1;
+        } else {
+            return Some((start, end));
+        }
     }
 }
 
