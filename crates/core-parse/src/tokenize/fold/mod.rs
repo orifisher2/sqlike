@@ -6,6 +6,7 @@
 //! anything it does not recognise as written. Postgres only until another dialect is measured (D3).
 
 mod arith;
+mod joins;
 mod pins;
 mod rows;
 mod scope;

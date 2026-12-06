@@ -9,7 +9,8 @@
 use std::collections::{HashMap, HashSet};
 
 use super::super::Lines;
-use super::scope::{base_tables, each_derived_source, each_stage, for_each_column, walk};
+use super::joins::{join_pins, row_for_row};
+use super::scope::{base_tables, each_derived_source, for_each_column, walk};
 use crate::model::expr::BinaryOp;
 use crate::model::{
     resolve_with, translate, Analyzed, Binding, ColumnRef, Expr, From, Literal, Relation, SourceId,
@@ -41,11 +42,11 @@ fn pinned_references(sql: &str, ddl: &str, dialect: Dialect) -> Option<HashMap<u
     let resolved = resolve_with(query, Some(&schema), dialect).ok()?;
     let lines = Lines::of(sql);
     let mut out = HashMap::new();
-    each_stage(&resolved.query().body, &mut |stage| {
-        for ((line, column), value) in pinned(stage, &ints) {
-            out.insert(lines.byte_at(sql, line, column), value);
-        }
-    });
+    let mut found = Vec::new();
+    visit(&resolved.query().body, &ints, &HashMap::new(), &mut found);
+    for ((line, column), value) in found {
+        out.insert(lines.byte_at(sql, line, column), value);
+    }
     Some(out)
 }
 
@@ -75,10 +76,41 @@ fn integer_columns(ddl: &str, dialect: Dialect) -> HashSet<(String, String)> {
     out
 }
 
+/// The pinned references of `r` and of every stage inside it, top down: a derived table on one side
+/// of an inner join takes the pins the join's `ON` puts on its output columns (`injected`).
+fn visit(
+    r: &Relation,
+    ints: &HashSet<(String, String)>,
+    injected: &HashMap<String, i32>,
+    out: &mut Vec<((u64, u64), i32)>,
+) {
+    match r {
+        Relation::Stage(stage) => {
+            out.extend(pinned(stage, ints, injected));
+            let joined = join_pins(stage, ints);
+            let none = HashMap::new();
+            if let Some(from) = &stage.from {
+                each_derived_source(from, &mut |id, subquery| {
+                    visit(subquery, ints, joined.get(&id).unwrap_or(&none), out);
+                });
+            }
+        }
+        Relation::SetOp(op) => {
+            visit(&op.left, ints, &HashMap::new(), out);
+            visit(&op.right, ints, &HashMap::new(), out);
+        }
+    }
+}
+
 /// The references to a pinned column of `stage`, with its value: in the projection and in the
 /// other `WHERE` conjuncts, not in `GROUP BY`, `ORDER BY` or `DISTINCT ON`, where an integer
-/// literal is a column position.
-fn pinned(stage: &Stage, ints: &HashSet<(String, String)>) -> Vec<((u64, u64), i32)> {
+/// literal is a column position. `injected` pins output columns from an enclosing join, for the
+/// projection only.
+fn pinned(
+    stage: &Stage,
+    ints: &HashSet<(String, String)>,
+    injected: &HashMap<String, i32>,
+) -> Vec<((u64, u64), i32)> {
     // A window's own ORDER BY or PARTITION BY would take a literal differently; leave the stage.
     let mut windowed = !stage.windows.is_empty();
     for p in &stage.projection {
@@ -88,6 +120,30 @@ fn pinned(stage: &Stage, ints: &HashSet<(String, String)>) -> Vec<((u64, u64), i
         return Vec::new();
     }
     let (pins, pin_at) = stage_pins(stage, ints);
+    let mut projected = pins.clone();
+    if !injected.is_empty() && row_for_row(stage) {
+        let mut tables = HashMap::new();
+        if let Some(from) = &stage.from {
+            base_tables(from, &mut tables);
+        }
+        for item in &stage.projection {
+            let Expr::Column(c) = &item.expr else {
+                continue;
+            };
+            let name = item.alias.as_ref().unwrap_or(&c.name).normalized();
+            let (Some(v), Some(Binding::Source { source, column })) =
+                (injected.get(&name), &c.binding)
+            else {
+                continue;
+            };
+            if tables
+                .get(source)
+                .is_some_and(|t| ints.contains(&(t.clone(), column.to_lowercase())))
+            {
+                projected.insert((*source, column.clone()), *v);
+            }
+        }
+    }
     let mut out = Vec::new();
     let others = stage
         .filter
@@ -95,7 +151,14 @@ fn pinned(stage: &Stage, ints: &HashSet<(String, String)>) -> Vec<((u64, u64), i
         .enumerate()
         .filter(|(i, _)| !pin_at.contains(i))
         .map(|(_, e)| e);
-    for e in stage.projection.iter().map(|p| &p.expr).chain(others) {
+    for p in &stage.projection {
+        for_each_column(&p.expr, &mut |c| {
+            if let Some(v) = value_of(&projected, c) {
+                out.push(((c.span.start.line, c.span.start.column), v));
+            }
+        });
+    }
+    for e in others {
         for_each_column(e, &mut |c| {
             if let Some(v) = value_of(&pins, c) {
                 out.push(((c.span.start.line, c.span.start.column), v));
@@ -110,7 +173,10 @@ type Pins = HashMap<(SourceId, String), i32>;
 /// The columns every row of `stage` holds one value in, by source and column, and which of its
 /// `WHERE` conjuncts say so. A pin is a conjunct `col = n` on a column declared `INTEGER`, or an
 /// output column of a derived table that is pinned inside it (UR19d step 5).
-fn stage_pins(stage: &Stage, ints: &HashSet<(String, String)>) -> (Pins, HashSet<usize>) {
+pub(super) fn stage_pins(
+    stage: &Stage,
+    ints: &HashSet<(String, String)>,
+) -> (Pins, HashSet<usize>) {
     let mut tables = HashMap::new();
     let mut pins: HashMap<(SourceId, String), Option<i32>> = HashMap::new();
     if let Some(from) = &stage.from {
@@ -177,7 +243,7 @@ fn output_pins(r: &Relation, ints: &HashSet<(String, String)>) -> HashMap<String
     out
 }
 
-fn value_of(pins: &Pins, c: &ColumnRef) -> Option<i32> {
+pub(super) fn value_of(pins: &Pins, c: &ColumnRef) -> Option<i32> {
     match &c.binding {
         Some(Binding::Source { source, column }) => pins.get(&(*source, column.clone())).copied(),
         _ => None,
@@ -203,14 +269,14 @@ fn pin(e: &Expr) -> Option<(&Binding, i32)> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::fold;
     use crate::Dialect;
 
     const DDL: &str = "CREATE TABLE emp (empno INT PRIMARY KEY, deptno INTEGER, sal BIGINT, \
                        mgr SMALLINT, name TEXT)";
 
-    fn pg(sql: &str) -> String {
+    pub(in crate::tokenize::fold) fn pg(sql: &str) -> String {
         fold(sql, Some(DDL), Dialect::Postgres)
     }
 

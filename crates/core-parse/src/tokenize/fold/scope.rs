@@ -4,34 +4,7 @@
 use std::collections::HashMap;
 
 use crate::model::stage::RelationRef;
-use crate::model::{ColumnRef, Expr, From, Relation, SourceId, Stage};
-
-/// Every stage of the relation tree, derived tables included.
-pub(super) fn each_stage(r: &Relation, f: &mut dyn FnMut(&Stage)) {
-    match r {
-        Relation::Stage(s) => {
-            f(s);
-            if let Some(from) = &s.from {
-                each_derived(from, &mut |d| each_stage(d, f));
-            }
-        }
-        Relation::SetOp(op) => {
-            each_stage(&op.left, f);
-            each_stage(&op.right, f);
-        }
-    }
-}
-
-fn each_derived(from: &From, f: &mut dyn FnMut(&Relation)) {
-    match from {
-        From::Relation(RelationRef::Derived { subquery, .. }) => f(subquery),
-        From::Relation(_) => {}
-        From::Join(j) => {
-            each_derived(&j.left, f);
-            each_derived(&j.right, f);
-        }
-    }
-}
+use crate::model::{ColumnRef, Expr, From, Relation, SourceId};
 
 /// Each derived table in `from`, with its source id.
 pub(super) fn each_derived_source(from: &From, f: &mut dyn FnMut(SourceId, &Relation)) {
