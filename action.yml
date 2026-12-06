@@ -46,7 +46,7 @@ inputs:
     default: https://api.sqlike.com
   version:
     description: '@sqlike/cli version to run.'
-    default: '0.4.10'
+    default: '0.4.11'
 
 runs:
   using: composite
