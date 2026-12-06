@@ -9,12 +9,12 @@
 use std::collections::{HashMap, HashSet};
 
 use super::super::Lines;
+use super::conjuncts::conjunct_pin;
 use super::joins::{join_pins, row_for_row};
 use super::scope::{base_tables, each_derived_source, for_each_column, walk};
-use crate::model::expr::BinaryOp;
 use crate::model::{
-    resolve_with, translate, Analyzed, Binding, ColumnRef, Expr, From, Literal, Relation, SourceId,
-    Stage, TableName,
+    resolve_with, translate, Analyzed, Binding, ColumnRef, Expr, From, Relation, SourceId, Stage,
+    TableName,
 };
 use crate::parser::ast::{DataType, Statement};
 use crate::schema::Schema;
@@ -189,7 +189,7 @@ pub(super) fn stage_pins(
     }
     let mut pin_at = HashSet::new();
     for (i, conjunct) in stage.filter.iter().enumerate() {
-        let Some((Binding::Source { source, column }, value)) = pin(conjunct) else {
+        let Some((Binding::Source { source, column }, value)) = conjunct_pin(conjunct) else {
             continue;
         };
         let Some(table) = tables.get(source) else {
@@ -248,24 +248,6 @@ pub(super) fn value_of(pins: &Pins, c: &ColumnRef) -> Option<i32> {
         Some(Binding::Source { source, column }) => pins.get(&(*source, column.clone())).copied(),
         _ => None,
     }
-}
-
-/// `col = n` or `n = col`, with `n` an integer literal that fits 32 bits.
-fn pin(e: &Expr) -> Option<(&Binding, i32)> {
-    let Expr::Binary {
-        op: BinaryOp::Eq,
-        left,
-        right,
-    } = e
-    else {
-        return None;
-    };
-    let ((Expr::Column(c), Expr::Literal(Literal::Number(n)))
-    | (Expr::Literal(Literal::Number(n)), Expr::Column(c))) = (&**left, &**right)
-    else {
-        return None;
-    };
-    Some((c.binding.as_ref()?, n.parse().ok()?))
 }
 
 #[cfg(test)]
