@@ -93,6 +93,10 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'push' || inputs.publish }}
     runs-on: ubuntu-24.04
+    # Publishing waits for the user's approval: the `release` environment in orifisher2/sqlike has
+    # them as required reviewer, admins cannot bypass it, and it allows only `main`, `cli-v*` and
+    # `mcp-v*` (SH7). The build jobs above run without it.
+    environment: release
     permissions:
       contents: write # the GitHub Release
       id-token: write # npm trusted publishing (OIDC) and its provenance attestation
