@@ -1,21 +1,14 @@
-//! What the client can decide about a `diff` pair from values it can see, done before they are
-//! hidden (UR19d, `docs/phase-ur19d-client-folding.md`). The server reads a hidden value by
-//! identity only, so a rewrite that needs the value has to happen here.
-//!
-//! Each rewrite keeps the query's result exactly, edits the user's text in place, and leaves
-//! anything it does not recognise as written. Postgres only until another dialect is measured (D3).
+//! Literal `VALUES` rows (UR19d steps 1 and 2): what a row limit or a filter does to rows the
+//! client can read whole.
 
 use serde_json::Value;
 
-use super::algebra::{column, eval, flipped, range};
-use super::Lines;
+use super::super::algebra::{column, eval, flipped, range};
+use super::super::Lines;
 use crate::Dialect;
 
-/// `sql` with what the client can decide from its own values folded in, or `sql` unchanged.
+/// `sql` with steps 1 and 2 applied, or `sql` unchanged.
 pub(super) fn fold(sql: &str, dialect: Dialect) -> String {
-    if dialect != Dialect::Postgres {
-        return sql.to_string();
-    }
     let Ok(stmts) = crate::parser::parse(sql, dialect) else {
         return sql.to_string();
     };
@@ -32,17 +25,12 @@ pub(super) fn fold(sql: &str, dialect: Dialect) -> String {
             edits.push((start, end, String::new()));
         }
     });
-    each_select(&json, &mut |select| {
+    super::each_select(&json, &mut |select| {
         if let Some(edit) = filter_no_row_passes(select, sql, &lines) {
             edits.push(edit);
         }
     });
-    let mut out = sql.to_string();
-    edits.sort_by_key(|e: &(usize, usize, String)| std::cmp::Reverse(e.0));
-    for (start, end, text) in edits {
-        out.replace_range(start..end, &text);
-    }
-    out
+    super::apply(sql, edits)
 }
 
 /// Every `Query` object in the statement, outermost first.
@@ -55,20 +43,6 @@ fn each_query(v: &Value, f: &mut dyn FnMut(&Value)) {
             o.values().for_each(|x| each_query(x, f));
         }
         Value::Array(a) => a.iter().for_each(|x| each_query(x, f)),
-        _ => {}
-    }
-}
-
-/// Every `SELECT` in the statement, a set operation's branches included.
-fn each_select(v: &Value, f: &mut dyn FnMut(&Value)) {
-    match v {
-        Value::Object(o) => {
-            if let Some(select) = o.get("Select") {
-                f(select);
-            }
-            o.values().for_each(|x| each_select(x, f));
-        }
-        Value::Array(a) => a.iter().for_each(|x| each_select(x, f)),
         _ => {}
     }
 }
@@ -335,8 +309,6 @@ mod tests {
         ] {
             assert_eq!(pg(sql), sql, "{sql}");
         }
-        let my = "SELECT a FROM (VALUES ROW(1), ROW(2)) AS t (a) LIMIT 5";
-        assert_eq!(fold(my, Dialect::Mysql), my, "Postgres only (D3)");
     }
 
     #[test]

@@ -513,8 +513,8 @@ pub fn tokenize_pair(
     let mut a = Assigner::with_consistent_literals();
     // On the real values, before they are hidden: the server can then match two comparisons
     // that mean the same thing by their stand-ins alone (UR19, step 4).
-    let sql_a = fold::fold(&algebra::canonical(sql_a, schema, dialect), dialect);
-    let sql_b = fold::fold(&algebra::canonical(sql_b, schema, dialect), dialect);
+    let sql_a = fold::fold(&algebra::canonical(sql_a, schema, dialect), schema, dialect);
+    let sql_b = fold::fold(&algebra::canonical(sql_b, schema, dialect), schema, dialect);
     let (payload_a, _) = rewrite(&sql_a, dialect, &mut a)?;
     let (payload_b, _) = rewrite(&sql_b, dialect, &mut a)?;
     let schema_payload = match schema {
