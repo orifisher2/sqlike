@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Populate the npm packages for a release: copy each built binary into its platform
-// package and stamp every package.json to the target version.
+// package, write that package's README, and stamp every package.json to the target version.
 //
 //   node packages/scripts/prepare-release.mjs <product> <version> <binaries-dir>
 //
@@ -27,11 +27,32 @@ if (!BINARIES[product] || !version || !binariesDir) {
 }
 const bin = BINARIES[product];
 
+const ROLES = { mcp: 'MCP server', cli: 'command-line client' };
+const OS_NAMES = { linux: 'Linux', darwin: 'macOS', win32: 'Windows' };
+
+// The ten platform READMEs differ only in these names, so they are written here from one
+// template. Without a README the package page on npm is empty.
+function platformReadme(key) {
+  const [os, cpu] = key.split('-');
+  const platform = `${OS_NAMES[os]} ${cpu}`;
+  const meta = `@sqlike/${product}`;
+  return `# ${meta}-${key}
+
+The \`${bin}\` binary for ${platform}. \`${bin}\` is the ${ROLES[product]} for [sqlike](https://sqlike.com).
+
+This package is not meant to be installed directly. Use [\`${meta}\`](https://www.npmjs.com/package/${meta}), and npm adds this package when the machine runs ${platform}. The \`${meta}\` README covers usage.
+
+## License
+
+Apache-2.0. See the \`LICENSE\` file in the package.
+`;
+}
+
 // platform package dir -> [binary basename in <binaries-dir>, installed binary name]
 const platforms = Object.fromEntries(
   KEYS.map((key) => {
     const ext = key === 'win32-x64' ? '.exe' : '';
-    return [`${product}-${key}`, [`${bin}-${key}${ext}`, `${bin}${ext}`]];
+    return [`${product}-${key}`, [`${bin}-${key}${ext}`, `${bin}${ext}`, key]];
   }),
 );
 
@@ -48,7 +69,7 @@ function setVersion(pkgDir, deps) {
 }
 
 const missing = [];
-for (const [pkgDir, [srcName, destName]] of Object.entries(platforms)) {
+for (const [pkgDir, [srcName, destName, key]] of Object.entries(platforms)) {
   const src = join(binariesDir, srcName);
   if (!existsSync(src)) {
     missing.push(srcName);
@@ -57,6 +78,7 @@ for (const [pkgDir, [srcName, destName]] of Object.entries(platforms)) {
   const dest = join(PACKAGES_DIR, pkgDir, destName);
   copyFileSync(src, dest);
   if (!destName.endsWith('.exe')) chmodSync(dest, 0o755);
+  writeFileSync(join(PACKAGES_DIR, pkgDir, 'README.md'), platformReadme(key));
   setVersion(pkgDir, false);
   console.log(`${pkgDir}: ${srcName} -> ${destName} @ ${version}`);
 }

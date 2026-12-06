@@ -9,7 +9,8 @@ install scripts. These are thin remote clients; they contain no analysis engine.
   the native CLI binary, passing argv/stdio through unchanged.
 - **`<product>-<platform>/`**: one package per target (`@sqlike/mcp-linux-x64`,
   `@sqlike/cli-darwin-arm64`, …), each shipping a single prebuilt binary, guarded by `os`/`cpu` so
-  npm installs only the match. The binary is a build artifact (git-ignored); populated at release time.
+  npm installs only the match. The binary and the package's `README.md` are git-ignored and written
+  at release time. The ten READMEs come from one template in `prepare-release.mjs`.
 
 The launchers use the optionalDependencies pattern (as esbuild/biome/swc do): npm resolves the one
 platform package that matches, so there is no postinstall step and it works with `--ignore-scripts`.
@@ -36,7 +37,7 @@ The CLI is built remote-only (`cargo build -p varq-cli --release --no-default-fe
    `sqlike-win32-x64.exe`. (macOS/Windows targets need their own runners or cross-compilation, a CI
    build matrix; a Linux dev box can only produce the Linux binaries.)
 2. `node packages/scripts/prepare-release.mjs cli <version> <binaries-dir>`: copies each binary into
-   its package and stamps every `package.json` to `<version>`.
+   its package, writes that package's `README.md`, and stamps every `package.json` to `<version>`.
 3. Publish the platform packages first, then the meta package:
    `npm publish --access public` in each `cli-<platform>/`, then in `cli/`.
 

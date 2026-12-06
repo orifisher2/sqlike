@@ -2,6 +2,7 @@
   "name": "@sqlike/mcp-win32-x64",
   "version": "0.2.0",
   "description": "Prebuilt sqlike-mcp binary for win32-x64.",
+  "homepage": "https://sqlike.com",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

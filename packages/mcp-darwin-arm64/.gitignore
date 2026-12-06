@@ -1,3 +1,4 @@
-# Binary is a build artifact, copied in at release time (packages/scripts/prepare-release.mjs).
+# The binary and the README are written at release time (packages/scripts/prepare-release.mjs).
 /sqlike-mcp
 /sqlike-mcp.exe
+/README.md

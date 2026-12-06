@@ -2,6 +2,7 @@
   "name": "@sqlike/cli-darwin-x64",
   "version": "0.2.0",
   "description": "Prebuilt sqlike CLI binary for darwin-x64.",
+  "homepage": "https://sqlike.com",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
