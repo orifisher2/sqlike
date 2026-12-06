@@ -1691,7 +1691,18 @@ fn tr_function(func: &ast::Function) -> Expr {
             );
             let mut args: Vec<Expr> = list.args.iter().map(tr_function_arg).collect();
             args.extend(ordered.into_iter().flatten().map(|k| order_marker(k, true)));
-            args.extend(percentile_key.map(|k| order_marker(k, false)));
+            args.extend(percentile_key.map(|k| {
+                let mut marker = order_marker(k, false);
+                if let (Some(p), Expr::Function { args, .. }) = (&func.filter, &mut marker) {
+                    args[0] = Expr::Case {
+                        operand: None,
+                        whens: vec![(tr_expr(p), args[0].clone())],
+                        else_branch: None,
+                        span: zero_span(),
+                    };
+                }
+                marker
+            }));
             (args, distinct)
         }
     };
@@ -1722,8 +1733,8 @@ fn tr_function(func: &ast::Function) -> Expr {
         span: conv_span(func.span()),
     };
     match &func.filter {
-        Some(p) => filtered_aggregate(call, tr_expr(p)),
-        None => call,
+        Some(p) if percentile_key.is_none() => filtered_aggregate(call, tr_expr(p)),
+        _ => call,
     }
 }
 
@@ -1755,10 +1766,11 @@ fn deterministic_aggregate_order(func: &ast::Function) -> Option<&[ast::OrderByE
 }
 
 /// The one `WITHIN GROUP (ORDER BY ..)` key of `percentile_cont(f)` or `percentile_disc(f)` with a
-/// literal fraction and neither `FILTER` nor `OVER`. A percentile's value depends only on the
-/// values ordered, not on the order rows arrive in or on where NULLs go (it skips them), so it is
-/// the same on every run. A `FILTER` is left `Opaque`: its rewrite guards the first argument, which
-/// here is the fraction and not the value.
+/// literal fraction and no `OVER`. A percentile's value depends only on the values ordered, not on
+/// the order rows arrive in or on where NULLs go (it skips them), so it is the same on every run.
+/// For the same reason `FILTER (WHERE p)` is the key `CASE WHEN p THEN key END`: the rows `p`
+/// rejects order a NULL, which the percentile skips. The generic `FILTER` rewrite would guard the
+/// first argument, which here is the fraction.
 fn percentile_key(func: &ast::Function) -> Option<&ast::OrderByExpr> {
     let [key] = func.within_group.as_slice() else {
         return None;
@@ -1777,7 +1789,6 @@ fn percentile_key(func: &ast::Function) -> Option<&ast::OrderByExpr> {
         && literal_fraction
         && list.clauses.is_empty()
         && list.duplicate_treatment.is_none()
-        && func.filter.is_none()
         && func.over.is_none())
     .then_some(key)
 }
