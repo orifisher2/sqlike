@@ -8,6 +8,7 @@
 mod arith;
 mod pins;
 mod rows;
+mod scope;
 
 use serde_json::Value;
 

@@ -9,8 +9,8 @@
 use std::collections::{HashMap, HashSet};
 
 use super::super::Lines;
+use super::scope::{base_tables, each_derived_source, each_stage, for_each_column, walk};
 use crate::model::expr::BinaryOp;
-use crate::model::stage::RelationRef;
 use crate::model::{
     resolve_with, translate, Analyzed, Binding, ColumnRef, Expr, From, Literal, Relation, SourceId,
     Stage, TableName,
@@ -75,33 +75,6 @@ fn integer_columns(ddl: &str, dialect: Dialect) -> HashSet<(String, String)> {
     out
 }
 
-/// Every stage of the relation tree, derived tables included.
-fn each_stage(r: &Relation, f: &mut dyn FnMut(&Stage)) {
-    match r {
-        Relation::Stage(s) => {
-            f(s);
-            if let Some(from) = &s.from {
-                each_derived(from, &mut |d| each_stage(d, f));
-            }
-        }
-        Relation::SetOp(op) => {
-            each_stage(&op.left, f);
-            each_stage(&op.right, f);
-        }
-    }
-}
-
-fn each_derived(from: &From, f: &mut dyn FnMut(&Relation)) {
-    match from {
-        From::Relation(RelationRef::Derived { subquery, .. }) => f(subquery),
-        From::Relation(_) => {}
-        From::Join(j) => {
-            each_derived(&j.left, f);
-            each_derived(&j.right, f);
-        }
-    }
-}
-
 /// The references to a pinned column of `stage`, with its value: in the projection and in the
 /// other `WHERE` conjuncts, not in `GROUP BY`, `ORDER BY` or `DISTINCT ON`, where an integer
 /// literal is a column position.
@@ -114,11 +87,40 @@ fn pinned(stage: &Stage, ints: &HashSet<(String, String)>) -> Vec<((u64, u64), i
     if windowed {
         return Vec::new();
     }
+    let (pins, pin_at) = stage_pins(stage, ints);
+    let mut out = Vec::new();
+    let others = stage
+        .filter
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| !pin_at.contains(i))
+        .map(|(_, e)| e);
+    for e in stage.projection.iter().map(|p| &p.expr).chain(others) {
+        for_each_column(e, &mut |c| {
+            if let Some(v) = value_of(&pins, c) {
+                out.push(((c.span.start.line, c.span.start.column), v));
+            }
+        });
+    }
+    out
+}
+
+type Pins = HashMap<(SourceId, String), i32>;
+
+/// The columns every row of `stage` holds one value in, by source and column, and which of its
+/// `WHERE` conjuncts say so. A pin is a conjunct `col = n` on a column declared `INTEGER`, or an
+/// output column of a derived table that is pinned inside it (UR19d step 5).
+fn stage_pins(stage: &Stage, ints: &HashSet<(String, String)>) -> (Pins, HashSet<usize>) {
     let mut tables = HashMap::new();
+    let mut pins: HashMap<(SourceId, String), Option<i32>> = HashMap::new();
     if let Some(from) = &stage.from {
         base_tables(from, &mut tables);
+        each_derived_source(from, &mut |id, subquery| {
+            for (name, value) in output_pins(subquery, ints) {
+                pins.insert((id, name), Some(value));
+            }
+        });
     }
-    let mut pins: HashMap<(SourceId, String), Option<i32>> = HashMap::new();
     let mut pin_at = HashSet::new();
     for (i, conjunct) in stage.filter.iter().enumerate() {
         let Some((Binding::Source { source, column }, value)) = pin(conjunct) else {
@@ -137,27 +139,49 @@ fn pinned(stage: &Stage, ints: &HashSet<(String, String)>) -> Vec<((u64, u64), i
         }
         pin_at.insert(i);
     }
-    let value_of = |c: &ColumnRef| match &c.binding {
-        Some(Binding::Source { source, column }) => {
-            pins.get(&(*source, column.clone())).copied()?
-        }
-        _ => None,
+    let pins = pins
+        .into_iter()
+        .filter_map(|(k, v)| Some((k, v?)))
+        .collect();
+    (pins, pin_at)
+}
+
+/// The output columns of `r` that hold one value in every row it yields, by name: a projected
+/// pinned column, under its alias or its own name, or every pinned column of a lone source under
+/// `*`. A set operation is left alone, its branches would each need the pin.
+fn output_pins(r: &Relation, ints: &HashSet<(String, String)>) -> HashMap<String, i32> {
+    let Relation::Stage(stage) = r else {
+        return HashMap::new();
     };
-    let mut out = Vec::new();
-    let others = stage
-        .filter
-        .iter()
-        .enumerate()
-        .filter(|(i, _)| !pin_at.contains(i))
-        .map(|(_, e)| e);
-    for e in stage.projection.iter().map(|p| &p.expr).chain(others) {
-        for_each_column(e, &mut |c| {
-            if let Some(v) = value_of(c) {
-                out.push(((c.span.start.line, c.span.start.column), v));
+    let (pins, _) = stage_pins(stage, ints);
+    let mut out = HashMap::new();
+    for item in &stage.projection {
+        match (&item.alias, &item.expr) {
+            (alias, Expr::Column(c)) => {
+                if let Some(v) = value_of(&pins, c) {
+                    let name = alias.as_ref().unwrap_or(&c.name).normalized();
+                    out.insert(name, v);
+                }
             }
-        });
+            (
+                None,
+                Expr::Wildcard {
+                    qualifier: None, ..
+                },
+            ) if matches!(stage.from, Some(From::Relation(_))) => {
+                out.extend(pins.iter().map(|((_, column), v)| (column.clone(), *v)));
+            }
+            _ => {}
+        }
     }
     out
+}
+
+fn value_of(pins: &Pins, c: &ColumnRef) -> Option<i32> {
+    match &c.binding {
+        Some(Binding::Source { source, column }) => pins.get(&(*source, column.clone())).copied(),
+        _ => None,
+    }
 }
 
 /// `col = n` or `n = col`, with `n` an integer literal that fits 32 bits.
@@ -176,77 +200,6 @@ fn pin(e: &Expr) -> Option<(&Binding, i32)> {
         return None;
     };
     Some((c.binding.as_ref()?, n.parse().ok()?))
-}
-
-/// Each base table's source id and schema key.
-fn base_tables(from: &From, out: &mut HashMap<SourceId, String>) {
-    match from {
-        From::Relation(RelationRef::BaseTable {
-            name, source_id, ..
-        }) => {
-            out.insert(*source_id, name.key());
-        }
-        From::Relation(_) => {}
-        From::Join(j) => {
-            base_tables(&j.left, out);
-            base_tables(&j.right, out);
-        }
-    }
-}
-
-/// Every column reference in `e`.
-fn for_each_column(e: &Expr, f: &mut dyn FnMut(&ColumnRef)) {
-    walk(e, &mut |x| {
-        if let Expr::Column(c) = x {
-            f(c);
-        }
-    });
-}
-
-/// `e` and every expression inside it, not looking into a subquery, which has its own stage.
-fn walk(e: &Expr, f: &mut dyn FnMut(&Expr)) {
-    f(e);
-    match e {
-        Expr::Binary { left, right, .. } => {
-            walk(left, f);
-            walk(right, f);
-        }
-        Expr::Unary { expr, .. } | Expr::Cast { expr, .. } | Expr::InSubquery { expr, .. } => {
-            walk(expr, f)
-        }
-        Expr::Function { args, .. } | Expr::Tuple(args) => args.iter().for_each(|a| walk(a, f)),
-        Expr::Case {
-            operand,
-            whens,
-            else_branch,
-            ..
-        } => {
-            operand.iter().for_each(|o| walk(o, f));
-            for (w, t) in whens {
-                walk(w, f);
-                walk(t, f);
-            }
-            else_branch.iter().for_each(|e| walk(e, f));
-        }
-        Expr::InList { expr, list, .. } => {
-            walk(expr, f);
-            list.iter().for_each(|x| walk(x, f));
-        }
-        Expr::Between {
-            expr, low, high, ..
-        } => {
-            walk(expr, f);
-            walk(low, f);
-            walk(high, f);
-        }
-        Expr::Column(_)
-        | Expr::Literal(_)
-        | Expr::Exists { .. }
-        | Expr::ScalarSubquery(..)
-        | Expr::Wildcard { .. }
-        | Expr::Placeholder { .. }
-        | Expr::Opaque { .. } => {}
-    }
 }
 
 #[cfg(test)]
@@ -271,6 +224,36 @@ mod tests {
             pg("SELECT empno FROM emp WHERE 7 = deptno AND empno > deptno * 2"),
             "SELECT empno FROM emp WHERE 7 = deptno AND empno > 14"
         );
+    }
+
+    /// UR19d step 5: a pin inside a derived table holds for its output column outside.
+    #[test]
+    fn a_pin_carries_out_of_a_derived_table() {
+        assert_eq!(
+            pg("SELECT * FROM (SELECT * FROM emp WHERE deptno = 10) AS t WHERE deptno + 5 > empno"),
+            "SELECT * FROM (SELECT * FROM emp WHERE deptno = 10) AS t WHERE 15 > empno"
+        );
+        assert_eq!(
+            pg("SELECT d + 1 FROM (SELECT deptno AS d FROM emp WHERE deptno = 10) AS t"),
+            "SELECT 11 FROM (SELECT deptno AS d FROM emp WHERE deptno = 10) AS t"
+        );
+    }
+
+    /// A union's branches, two sources under `*`, a computed column, a wider type: no pin.
+    #[test]
+    fn what_does_not_carry_out_stays() {
+        // The computed column folds inside (step 3), but carries no pin out: `d + 1` stays.
+        assert_eq!(
+            pg("SELECT d + 1 FROM (SELECT deptno + 0 AS d FROM emp WHERE deptno = 10) AS t"),
+            "SELECT d + 1 FROM (SELECT 10 AS d FROM emp WHERE deptno = 10) AS t"
+        );
+        for sql in [
+            "SELECT deptno + 1 FROM (SELECT deptno FROM emp WHERE deptno = 10 UNION ALL SELECT deptno FROM emp) AS t",
+            "SELECT deptno + 1 FROM (SELECT * FROM emp AS a, emp AS b WHERE a.deptno = 10) AS t (deptno)",
+            "SELECT s + 1 FROM (SELECT sal AS s FROM emp WHERE sal = 10) AS t",
+        ] {
+            assert_eq!(pg(sql), sql, "{sql}");
+        }
     }
 
     /// A bare column, other widths, a position, a window, a second pin, a subquery, an `OR`.
