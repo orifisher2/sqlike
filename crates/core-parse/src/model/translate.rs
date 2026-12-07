@@ -1806,23 +1806,34 @@ fn column_parts(e: &ast::Expr) -> Option<Vec<(String, Option<char>)>> {
     }
 }
 
-/// Whether `value` is the same for every row that ties on `keys`: every column it reads is one of
-/// the keys, written as a plain column, and it reads them only through operators, casts, literals
-/// and calls that give the same result each time. Anything else is read as undecided, and the call
+/// Whether `value` is the same for every row that ties on `keys`: every part of it is a key as
+/// written (`ta.kind::text` ordered by `ta.kind::text`) or reads only columns that are keys written
+/// as plain columns, through operators, casts, literals and calls that give the same result each
+/// time. A key computed from a column does not decide that column (`lower(name)` ties `ann` and
+/// `ANN`). Anything else is read as undecided, and the call
 /// stays `Opaque`. Walked in place, with nothing cloned or printed: the tokenizer bundle carries this
 /// code, and `Clone` or `Display` of the whole parser tree would come with it.
 fn decided_by(value: &ast::Expr, keys: &[ast::OrderByExpr]) -> bool {
-    fn columns(e: &ast::Expr, out: &mut Vec<Vec<(String, Option<char>)>>) -> bool {
+    fn columns(
+        e: &ast::Expr,
+        keys: &[ast::OrderByExpr],
+        out: &mut Vec<Vec<(String, Option<char>)>>,
+    ) -> bool {
+        if keys.iter().any(|k| k.expr == *e) {
+            return true;
+        }
         match e {
             ast::Expr::Identifier(_) | ast::Expr::CompoundIdentifier(_) => {
                 out.extend(column_parts(e));
                 true
             }
             ast::Expr::Value(_) => true,
-            ast::Expr::BinaryOp { left, right, .. } => columns(left, out) && columns(right, out),
+            ast::Expr::BinaryOp { left, right, .. } => {
+                columns(left, keys, out) && columns(right, keys, out)
+            }
             ast::Expr::UnaryOp { expr, .. }
             | ast::Expr::Nested(expr)
-            | ast::Expr::Cast { expr, .. } => columns(expr, out),
+            | ast::Expr::Cast { expr, .. } => columns(expr, keys, out),
             ast::Expr::Function(f) => {
                 let ast::FunctionArguments::List(list) = &f.args else {
                     return false;
@@ -1834,7 +1845,9 @@ fn decided_by(value: &ast::Expr, keys: &[ast::OrderByExpr]) -> bool {
                     && list.clauses.is_empty()
                     && !super::expr::VOLATILE_FNS.contains(&name.as_str())
                     && list.args.iter().all(|a| match a {
-                        ast::FunctionArg::Unnamed(ast::FunctionArgExpr::Expr(e)) => columns(e, out),
+                        ast::FunctionArg::Unnamed(ast::FunctionArgExpr::Expr(e)) => {
+                            columns(e, keys, out)
+                        }
                         _ => false,
                     })
             }
@@ -1842,7 +1855,7 @@ fn decided_by(value: &ast::Expr, keys: &[ast::OrderByExpr]) -> bool {
         }
     }
     let mut read = Vec::new();
-    if !columns(value, &mut read) {
+    if !columns(value, keys, &mut read) {
         return false;
     }
     let ordered: Vec<_> = keys.iter().filter_map(|k| column_parts(&k.expr)).collect();
