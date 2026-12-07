@@ -208,6 +208,7 @@ fn build_table(ct: &ast::CreateTable, dialect: Dialect, declared: &Declared) -> 
             nullable,
             unique,
             unknown_type: declared.is_unknown(&col.data_type, dialect),
+            double: is_double(&col.data_type, dialect),
         });
     }
 
@@ -304,6 +305,23 @@ fn mark_unique(columns: &mut [Column], normalized: &str) {
 
 fn norm_ident(ident: &ast::Ident) -> String {
     Name::from_ident(ident).normalized()
+}
+
+/// Whether a column of this type is an 8-byte float. Only spellings measured on the dialect, or
+/// that name the width outright: `REAL` and a bare `FLOAT` are 8 bytes on some engines and 4 on
+/// others, and MySQL's `DOUBLE(m, d)` rounds to `d` places.
+fn is_double(ty: &ast::DataType, dialect: Dialect) -> bool {
+    use ast::{DataType, ExactNumberInfo};
+    match ty {
+        DataType::DoublePrecision | DataType::Float8 | DataType::Double(ExactNumberInfo::None) => {
+            true
+        }
+        DataType::Real => dialect == Dialect::Sqlite,
+        DataType::Float(ExactNumberInfo::None) => {
+            matches!(dialect, Dialect::Sqlite | Dialect::Mssql)
+        }
+        _ => false,
+    }
 }
 
 #[cfg(test)]

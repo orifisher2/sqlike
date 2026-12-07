@@ -52,6 +52,9 @@ pub struct Column {
     /// The declared type is not built into the dialect, not declared by the schema, and not a
     /// Postgres extension type, so the engine may refuse the table (CT2).
     pub unknown_type: bool,
+    /// An 8-byte float on this dialect, as measured (`verify/tests/float_witness.rs`). `ty` does
+    /// not keep the width, and FL2 computes only in doubles.
+    pub double: bool,
 }
 
 #[derive(Debug, Clone)]

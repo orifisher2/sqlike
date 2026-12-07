@@ -12,6 +12,7 @@ pub mod enrich;
 /// produces. Lives here, beside [`result`], because it's a *result type* the thin clients
 /// deserialize; the engine that computes it stays server-only in `varq-equalizer`.
 pub mod equivalence;
+pub mod float_witness;
 pub mod model;
 pub mod parser;
 pub mod plan;
