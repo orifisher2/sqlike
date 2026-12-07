@@ -1240,7 +1240,7 @@ dependencies = [
 
 [[package]]
 name = "varq-cli"
-version = "0.4.11"
+version = "0.4.12"
 dependencies = [
  "anyhow",
  "clap",
@@ -1274,7 +1274,7 @@ dependencies = [
 
 [[package]]
 name = "varq-mcp"
-version = "0.2.12"
+version = "0.2.13"
 dependencies = [
  "anyhow",
  "rmcp",
