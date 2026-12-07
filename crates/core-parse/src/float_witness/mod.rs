@@ -82,6 +82,24 @@ pub fn refine(
     EquivalenceVerdict::from_facets(facets)
 }
 
+/// [`refine`] on a verdict's JSON, for the web client, which holds it as text.
+pub fn refine_json(
+    verdict: &str,
+    sql_a: &str,
+    sql_b: &str,
+    schema: Option<&str>,
+    dialect: Dialect,
+) -> Result<String, serde_json::Error> {
+    Ok(refine(
+        serde_json::from_str(verdict)?,
+        sql_a,
+        sql_b,
+        schema,
+        dialect,
+    )
+    .to_json())
+}
+
 /// The shortest row of the candidate list on which the two queries differ.
 pub fn find(sql_a: &str, sql_b: &str, schema: &str, dialect: Dialect) -> Option<Witness> {
     let schema = Schema::from_ddl_with(schema, dialect).ok()?;

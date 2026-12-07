@@ -390,7 +390,12 @@ pub fn diff(
     // the map. Without this the CLI prints — and an agent reads — `t3 x1: c7=3`.
     let text = varq_core_parse::tokenize::detokenize(&text, &pair.map)
         .context("detokenizing equivalence verdict")?;
-    serde_json::from_str(&text).context("decoding equivalence verdict")
+    let verdict = serde_json::from_str(&text).context("decoding equivalence verdict")?;
+    // FL2: the server saw stand-ins for the literals, and a row that separates two groupings of
+    // float arithmetic depends on their values. Only this side can look for it.
+    Ok(varq_core_parse::float_witness::refine(
+        verdict, sql_a, sql_b, schema, dialect,
+    ))
 }
 
 /// Decode a raw (non-tokenized) envelope straight into a `RenderedResult` (unknown
