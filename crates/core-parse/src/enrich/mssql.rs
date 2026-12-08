@@ -17,9 +17,9 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             what: "A column stands where SQL Server expects a condition (`WHERE active`, `NOT active`, \
                    `CASE WHEN active`)."
                 .into(),
-            why: "SQL Server has no boolean values, so it rejects a column used as a condition, a \
-                  `bit` column included: \"An expression of non-boolean type specified in a context \
-                  where a condition is expected.\""
+            why: "SQL Server has no boolean values, so it rejects a column used as a condition, \
+                  even a `bit` column. Its error reads: \"An expression of non-boolean type \
+                  specified in a context where a condition is expected.\""
                 .into(),
             remedies: vec![apply_remedy(
                 f,
@@ -57,7 +57,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         },
         "count-star-vs-exists" => common::count_star_vs_exists(
             f,
-            "`COUNT(*)` reads every matching row to total them. `EXISTS` stops at the first, so it is \
+            "`COUNT(*)` reads every matching row to total them. EXISTS stops at the first, so it is \
              cheaper when you only need yes or no.",
         ),
         "aggregated-derived-join" => common::aggregated_derived_join(
@@ -82,7 +82,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "If the allowed set is small and known, list what you want instead.",
                 "Replace `status <> 'done'` with `status IN ('open', 'pending')` when the allowed \
                  values are known.",
-                "An `IN` of the wanted values seeks a few index ranges, unlike `<>`.",
+                "An IN of the wanted values seeks a few index ranges, unlike `<>`.",
                 "WHERE status IN ('open', 'pending')",
             )],
         },
@@ -90,15 +90,15 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         "leading-wildcard-like" => common::leading_wildcard(remedy(
             "Use a full-text index for word search",
             "If you need substring or word matching, use SQL Server full-text search.",
-            "Create a full-text index and query it with `CONTAINS` or `FREETEXT`.",
-            "Full-text search is indexed, unlike a leading-wildcard `LIKE` scan.",
+            "Create a full-text index and query it with CONTAINS or FREETEXT.",
+            "Full-text search is indexed, unlike a leading-wildcard LIKE scan.",
             "CREATE FULLTEXT INDEX ON t(col) KEY INDEX pk_t",
         )),
 
         "large-in-list" => common::large_in_list(remedy(
             "Use a table-valued parameter",
             "Pass the values as a set and join them instead of inlining the list.",
-            "Declare a table-valued parameter and `JOIN` on it, or `JOIN STRING_SPLIT(@ids, ',')` \
+            "Declare a table-valued parameter and JOIN on it, or `JOIN STRING_SPLIT(@ids, ',')` \
              for a delimited string.",
             "The statement stays small and the plan does not grow with the value count.",
             "JOIN STRING_SPLIT(@ids, ',') AS v ON t.id = v.value",
@@ -135,7 +135,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         },
 
         "order-by-not-in-distinct-select" => common::order_by_not_in_distinct(
-            "SQL Server rejects ordering by a column that isn't in the `SELECT DISTINCT` list, so \
+            "SQL Server rejects ordering by a column that isn't in the SELECT DISTINCT list, so \
              the query will not run.",
             remedy(
                 "Add the column to the SELECT list",
@@ -152,7 +152,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             remedy(
                 "Group it or aggregate it",
                 "Every SELECT column must be grouped or inside an aggregate.",
-                "Add the column to `GROUP BY`, or wrap it in an aggregate such as `MAX(col)`.",
+                "Add the column to GROUP BY, or wrap it in an aggregate such as `MAX(col)`.",
                 "The query is then valid.",
                 "SELECT k, MAX(col) FROM t GROUP BY k",
             ),
@@ -200,7 +200,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             "SQL Server 2022 added the null-safe inequality.",
             "Replace `col <> v` with `col IS DISTINCT FROM v` (on older versions add \
              `OR col IS NULL`).",
-            "`IS DISTINCT FROM` treats NULL as a value, so NULL rows are kept.",
+            "IS DISTINCT FROM treats NULL as a value, so NULL rows are kept.",
             "WHERE col IS DISTINCT FROM v",
         )),
 

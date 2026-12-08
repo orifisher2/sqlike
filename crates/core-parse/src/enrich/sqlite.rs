@@ -11,8 +11,8 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         "leading-wildcard-like" => common::leading_wildcard(remedy(
             "Use an FTS5 virtual table for substring search",
             "If you need substring or token matching, use SQLite full-text search.",
-            "Create an `fts5` virtual table over the column and query it with `MATCH`.",
-            "FTS5 is indexed, unlike a leading-wildcard `LIKE` scan.",
+            "Create an `fts5` virtual table over the column and query it with MATCH.",
+            "FTS5 is indexed, unlike a leading-wildcard LIKE scan.",
             "CREATE VIRTUAL TABLE t_fts USING fts5(col)",
         )),
 
@@ -40,14 +40,14 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         "risky-cast" => Parts {
             title: "Cast silently coerces bad data".into(),
             what: f.message.clone(),
-            why: "SQLite's `CAST` never errors. A non-numeric value becomes 0 \
+            why: "SQLite's CAST never errors. A non-numeric value becomes 0 \
                   (`CAST('abc' AS INTEGER)` is 0), hiding bad data. The data is not visible at \
                   analysis time, so this is informational."
                 .into(),
             remedies: vec![remedy(
                 "Validate the values",
                 "Catch non-convertible values instead of letting them cast to 0.",
-                "Validate the column before casting, or add a `CHECK` constraint so bad values \
+                "Validate the column before casting, or add a CHECK constraint so bad values \
                  cannot be stored.",
                 "A validated column surfaces bad data instead of silently zeroing it.",
                 "CHECK (typeof(c) = 'integer')",
@@ -55,7 +55,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         },
 
         "order-by-not-in-distinct-select" => common::order_by_not_in_distinct(
-            "SQLite runs the query, but the ordering depends on which duplicate row `DISTINCT` keeps, \
+            "SQLite runs the query, but the ordering depends on which duplicate row DISTINCT keeps, \
              so the order is effectively arbitrary.",
             remedy(
                 "Add the column to the SELECT list",
@@ -73,7 +73,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             remedy(
                 "Group it or aggregate it",
                 "Make the value well-defined.",
-                "Add the column to `GROUP BY`, or wrap it in an aggregate such as `MAX(col)`.",
+                "Add the column to GROUP BY, or wrap it in an aggregate such as `MAX(col)`.",
                 "The result no longer depends on which row SQLite happens to pick.",
                 "SELECT k, MAX(col) FROM t GROUP BY k",
             ),
@@ -118,9 +118,9 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
 
         "not-equals-excludes-null" => common::not_equals_excludes_null(remedy(
             "Use IS NOT",
-            "SQLite's `IS NOT` is null-safe.",
+            "SQLite's IS NOT is null-safe.",
             "Replace `col <> v` with `col IS NOT v` (or add `OR col IS NULL`).",
-            "`IS NOT` treats NULL as a value, so NULL rows are kept.",
+            "IS NOT treats NULL as a value, so NULL rows are kept.",
             "WHERE col IS NOT v",
         )),
 
@@ -131,19 +131,19 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         // `or_split_pays_off` withholds the fix here too.
         "or-in-join-on" => Parts {
             title: "OR in the JOIN ON, which SQLite can still index".into(),
-            what: "A join `ON` condition contains `OR`, so the join key is no longer a single \
+            what: "A join ON condition contains OR, so the join key is no longer a single \
                    equality."
                 .into(),
-            why: "An `OR` rules out a merge-style join, but SQLite can still reach both sides \
-                  through their indexes: `EXPLAIN QUERY PLAN` shows a multi-index OR when each \
+            why: "An OR rules out a merge-style join, but SQLite can still reach both sides \
+                  through their indexes: EXPLAIN QUERY PLAN shows a multi-index OR when each \
                   branch's column is indexed. Splitting the join into one branch per arm helps \
-                  only when each row matches a handful of rows on the other side, and loses \
-                  otherwise, so it is not offered as a fix."
+                  only when each row matches a handful of rows on the other side. Otherwise it is \
+                  slower, so it is not offered as a fix."
                 .into(),
             remedies: vec![remedy(
                 "Check the plan before restructuring",
                 "Confirm what the join actually does before rewriting it.",
-                "Run `EXPLAIN QUERY PLAN` and look for `MULTI-INDEX OR`. If it is there, both \
+                "Run EXPLAIN QUERY PLAN and look for `MULTI-INDEX OR`. If it is there, both \
                  branches are already indexed. If you see a full scan, index each branch column.",
                 "Indexing the branch columns is what makes this join cheap here. The union rewrite \
                  adds a second join and a guard that cannot use an index.",
@@ -157,8 +157,8 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         // if it were free.
         "like-without-wildcard" => Parts {
             title: "LIKE with no wildcard is a case-insensitive match".into(),
-            what: "The `LIKE` pattern contains no `%` or `_`, so it matches one string, but \
-                   SQLite matches `LIKE` without regard to ASCII case."
+            what: "The LIKE pattern contains no `%` or `_`, so it matches one string, but \
+                   SQLite matches LIKE without regard to ASCII case."
                 .into(),
             why: "This is not the same test as `=`, which is case-sensitive: a row stored as \
                   `'ABC'` matches `LIKE 'abc'` and does not match `= 'abc'`. It also cannot use an \
@@ -170,9 +170,9 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "The two readings differ here, so the choice has to be explicit.",
                 "For an exact match write `name = 'term'` and expect rows differing only by case \
                  to disappear. To keep matching case-insensitively, say so with \
-                 `name = 'term' COLLATE NOCASE`, which can also use a `COLLATE NOCASE` index.",
+                 `name = 'term' COLLATE NOCASE`, which can also use a COLLATE NOCASE index.",
                 "Either form states the intent plainly, and the collate form can be indexed, which \
-                 the wildcard-free `LIKE` cannot.",
+                 the wildcard-free LIKE cannot.",
                 "WHERE name = 'term' COLLATE NOCASE",
             )],
         },
@@ -187,23 +187,22 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         // recommend it.
         "deferred-join-pagination" => Parts {
             title: "Paginated query, already served by an index walk".into(),
-            what: "A paginated query joins extra tables before applying `LIMIT`, so the join runs \
+            what: "A paginated query joins extra tables before applying LIMIT, so the join runs \
                    for rows that are then discarded."
                 .into(),
             why: "On other engines the fix is to pick the page's keys first and join to those. \
-                  SQLite gains little from it, because it already reaches the page by walking the \
-                  ordering index and fetching each row by key rather than building the skipped \
-                  rows. Measured at or below break-even at every offset and row width tried, so \
-                  the rewrite is not offered here. A deep `OFFSET` is still linear in the rows \
-                  skipped: that cost is the offset itself, not the joins."
+                  SQLite gains little from it. It already reaches the page by walking the ordering \
+                  index and fetching each row by key rather than building the skipped rows, so the \
+                  rewrite is not offered here. A deep OFFSET still costs time in proportion to the \
+                  rows skipped. That cost comes from the offset itself, not from the joins."
                 .into(),
             remedies: vec![remedy(
                 "Index the ordering, then page by key instead of by offset",
                 "Remove the skipped-row cost rather than moving the joins.",
-                "Make sure the `ORDER BY` columns are indexed so the walk is an index scan, then \
-                 replace `OFFSET` with a `WHERE` on the last key of the previous page.",
+                "Make sure the ORDER BY columns are indexed so the walk is an index scan, then \
+                 replace OFFSET with a WHERE on the last key of the previous page.",
                 "Keyset pagination reads only the page, so cost stays flat as the offset grows, \
-                 while `OFFSET` walks every row before it.",
+                 while OFFSET walks every row before it.",
                 "WHERE (created, id) < (:last_created, :last_id) ORDER BY created DESC, id DESC \
                  LIMIT 20",
             )],

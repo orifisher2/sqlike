@@ -22,16 +22,16 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
     Some(match f.rule.as_str() {
         "non-sargable-predicate" => Parts {
             title: "Wrapping the column blocks row-group pruning".into(),
-            what: "A function or cast wraps a column in `WHERE`/`JOIN`, so the comparison is \
-                   against a computed value rather than the stored one."
+            what: "A function or cast wraps a column in a WHERE or JOIN condition, so the \
+                   comparison is against a computed value rather than the stored one."
                 .into(),
-            why: "DuckDB keeps a min and a max per column per row group and skips whole row \
-                  groups whose range cannot match. That test needs the stored value, so wrapping \
-                  the column in a function such as `lower()` or a cast to text forces every row \
-                  group to be read, where the bare comparison reads only the groups whose range \
-                  covers the value. Wrappers that keep the column's order are not affected: \
-                  DuckDB carries the min and max through arithmetic against a constant, a numeric \
-                  cast of a number, `year()` and `date_trunc()`."
+            why: "DuckDB keeps a min and a max per column per row group and skips whole row groups \
+                  whose range cannot match. That test needs the stored value. Wrapping the column \
+                  in a function such as `lower()` or a cast to text forces every row group to be \
+                  read. The bare comparison reads only the groups whose range covers the value. \
+                  Wrappers that keep the column's order are not affected: DuckDB carries the min \
+                  and max through arithmetic against a constant, a numeric cast of a number, \
+                  `year()` and `date_trunc()`."
                 .into(),
             remedies: vec![rewrite_to_bare_column()],
         },
@@ -77,17 +77,16 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
 
         "or-defeats-index" => Parts {
             title: "The OR spans a column the table is not ordered by".into(),
-            what: "An `OR` combines a predicate on the clustering key with one on another column."
+            what: "An OR combines a predicate on the clustering key with one on another column."
                 .into(),
-            why: "A row group can only be skipped when *every* branch of the `OR` rules it out. \
-                  One branch on an unordered column is enough to make that impossible, so the \
-                  whole table is read — while an `OR` whose branches both sit on the clustering \
-                  key still prunes."
+            why: "A row group can only be skipped when *every* branch of the OR rules it out. One \
+                  branch on an unordered column is enough to make that impossible, so the whole \
+                  table is read. An OR whose branches both sit on the clustering key still prunes."
                 .into(),
             remedies: vec![remedy(
                 "Split the branches, or keep them on the clustering key",
-                "Each branch can prune on its own; together they cannot.",
-                "Rewrite as a `UNION ALL` of one query per branch, or order the table so both \
+                "Each branch can prune on its own, but together they cannot.",
+                "Rewrite as a UNION ALL of one query per branch, or order the table so both \
                  branches sit on the clustering key.",
                 "Each branch is then evaluated against the zone map separately, so each can skip \
                  the row groups it cannot match.",
@@ -100,9 +99,9 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             what: "The table is ordered by several columns and the query filters on a later one \
                    without constraining the first."
                 .into(),
-            why: "Ordering by `(a, b)` sorts by `b` only inside a run of equal `a`, so a filter \
-                  on `b` alone matches rows in nearly every row group and prunes far less than the \
-                  same filter on the leading column."
+            why: "Ordering by `(a, b)` sorts by `b` only inside a run of equal `a`. A filter on \
+                  `b` alone therefore matches rows in nearly every row group, and prunes far less \
+                  than the same filter on the leading column."
                 .into(),
             remedies: vec![remedy(
                 "Constrain the leading column too, or reorder the table",
@@ -116,12 +115,12 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
 
         "inequality-defeats-index" => Parts {
             title: "`<>` cannot skip any row group".into(),
-            what: "The predicate excludes a value with `<>` or `NOT IN` rather than selecting one."
+            what: "The predicate excludes a value with `<>` or NOT IN rather than selecting one."
                 .into(),
-            why: "A row group's min and max can prove it holds no matching value, but never that \
-                  it holds no *differing* one — any group with more than one distinct value has \
-                  some. So an inequality reads every row group, where the matching equality reads \
-                  only the ones whose range covers the value."
+            why: "A row group's min and max can prove it holds no matching value. They can never \
+                  prove it holds no *differing* one, since any group with more than one distinct \
+                  value has some. So an inequality reads every row group, while the matching \
+                  equality reads only the groups whose range covers the value."
                 .into(),
             remedies: vec![remedy(
                 "Say which values you want",
@@ -136,12 +135,12 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         // the right story on the other five engines and the wrong one here.
         "leading-wildcard-like" => Parts {
             title: "A leading wildcard reads every row group".into(),
-            what: "The `LIKE` pattern starts with a wildcard, such as `'%term'`.".into(),
-            why: "DuckDB keeps the smallest and largest value of each column per row group, which \
-                  is enough to rule a group out for a pattern anchored at the start but says \
+            what: "The LIKE pattern starts with a wildcard, such as `'%term'`.".into(),
+            why: "DuckDB keeps the smallest and largest value of each column per row group. That \
+                  is enough to rule a group out for a pattern anchored at the start, but says \
                   nothing about what a value ends with. An anchored `LIKE 'term%'` prunes to the \
-                  groups whose range covers the prefix, a leading-wildcard `LIKE '%term'` reads \
-                  every one."
+                  groups whose range covers the prefix. A leading-wildcard `LIKE '%term'` reads \
+                  every group."
                 .into(),
             remedies: vec![remedy(
                 "Anchor the pattern, or store what you search on",
@@ -155,7 +154,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         },
 
         "like-on-numeric-column" => common::like_on_numeric(
-            "DuckDB has no implicit number-to-text conversion for `LIKE`, so this raises a binder \
+            "DuckDB has no implicit number-to-text conversion for LIKE, so this raises a binder \
              error and the query will not run.",
             remedy(
                 "Compare like types",
@@ -169,7 +168,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         ),
 
         "string-numeric-compare" => common::string_numeric_compare(
-            "DuckDB coerces the two sides and runs the query, so it does not fail, but the \
+            "DuckDB coerces the two sides and runs the query, so it does not fail. But the \
              comparison is against a converted value, which reads every row group, and the \
              conversion can match rows you did not mean (`'01'` equals `1`).",
             remedy(
@@ -187,7 +186,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         // pruning, and it is the *unknown* pattern that makes it unpredictable.
         "parameterized-like-pattern" => Parts {
             title: "A parameterized LIKE may or may not be able to skip anything".into(),
-            what: "A `LIKE` compares against a parameter, so the pattern is unknown and may start \
+            what: "A LIKE compares against a parameter, so the pattern is unknown and may start \
                    with `%`."
                 .into(),
             why: "An anchored pattern lets DuckDB compare against each row group's stored range \
@@ -213,7 +212,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         }
         "count-star-vs-exists" => common::count_star_vs_exists(
             f,
-            "`COUNT(*)` reads every matching row to total them. `EXISTS` stops at the first, so it is \
+            "`COUNT(*)` reads every matching row to total them. EXISTS stops at the first, so it is \
              cheaper when you only need yes or no.",
         ),
         "select-star" => Parts {
@@ -222,10 +221,10 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 .into(),
             why: "DuckDB stores each column separately, so a query reads exactly the columns it \
                   projects and pays nothing for the rest. `SELECT *` gives that up and reads every \
-                  column, which on a wide table costs several times what naming one column does — \
-                  while adding a single narrow column to the list is close to free. A row store \
-                  fetches the whole row off the page whatever you project, so this matters more \
-                  here than it does there."
+                  column, which on a wide table costs several times what naming one column does. \
+                  Adding a single narrow column to the list is close to free. A row store fetches \
+                  the whole row whatever you project, so this matters more here than on a row \
+                  store."
                 .into(),
             remedies: vec![apply_remedy(
                 f,
@@ -244,20 +243,20 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         // the finding is real but it is a ~5x improvement, not an escape from a cliff.
         "offset-pagination" => Parts {
             title: "A deep OFFSET still walks everything it skips".into(),
-            what: "The query pages with `OFFSET`, so reaching a late page means producing and \
+            what: "The query pages with OFFSET, so reaching a late page means producing and \
                    discarding every row before it."
                 .into(),
             why: "DuckDB has to order and count past the skipped rows before it can return the \
                   page, so a late page costs more than an early one. The gap is smaller here than \
-                  on an engine that serves the first page through an index on the ordering column: \
-                  those start out near-instant and fall a long way at depth, while DuckDB scans \
-                  for the first page too and degrades more gently from there."
+                  on an engine that serves the first page through an index on the ordering column. \
+                  Those engines return the first page almost at once and slow down a lot at depth. \
+                  DuckDB scans for the first page too, and slows down more gently."
                 .into(),
             remedies: vec![remedy(
                 "Page by the last key you saw",
                 "Ask for rows after a value instead of skipping a count.",
                 "Keep the last row's ordering key and query `WHERE key > :last ORDER BY key LIMIT \
-                 n`, rather than increasing `OFFSET`.",
+                 n`, rather than increasing OFFSET.",
                 "The skipped rows are never produced, so a late page costs what an early one does, \
                  and unlike OFFSET it does not get slower the further the user pages.",
                 "SELECT * FROM events WHERE id > 150000 ORDER BY id LIMIT 20",
@@ -269,10 +268,10 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         "or-in-join-on" => Parts {
             title: "An OR in the join condition rules out a hash join".into(),
             what:
-                "A join `ON` condition contains `OR`, so the match is no longer a plain equality."
+                "A join ON condition contains OR, so the match is no longer a plain equality."
                     .into(),
             why: "DuckDB joins by building a hash table on one side and probing it with the \
-                  other, which needs an equality to hash. An `OR` leaves it comparing every pair \
+                  other, which needs an equality to hash. An OR leaves it comparing every pair \
                   of rows instead, so the cost grows with the product of the two tables rather \
                   than their sum. Splitting the join into one branch per condition returns the \
                   same rows and, on a large join, runs in a fraction of the time."
@@ -281,10 +280,9 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 f,
                 "Split into one join per branch",
                 "Each branch is an equality, so each can be hashed.",
-                "Rewrite as a `UNION ALL` of one join per `OR` branch, guarding the later \
+                "Rewrite as a UNION ALL of one join per OR branch, guarding the later \
                  branches so a row matching two of them is not counted twice.",
-                "Every branch becomes a hash join instead of a full pairwise comparison, which is \
-                 the largest improvement any rewrite in this catalog has been measured to give.",
+                "Every branch becomes a hash join instead of a comparison of every pair of rows.",
                 "SELECT … FROM a JOIN b ON b.x = a.x UNION ALL SELECT … FROM a JOIN b ON b.y = a.y \
                  AND NOT (b.x = a.x)",
             )],
@@ -331,19 +329,20 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         // (DD5), so `defer_pays_off` withholds the fix and this copy claims no speed-up.
         "deferred-join-pagination" => Parts {
             title: "Paginated query joins before it limits".into(),
-            what: "A paginated query joins extra tables before applying `LIMIT`, so the join runs \
+            what: "A paginated query joins extra tables before applying LIMIT, so the join runs \
                    for rows that are then discarded."
                 .into(),
             why: "The usual fix for this shape is to pick the page's keys from an index first and \
                   join only to those. That reasoning assumes an index seek, which is not how \
                   DuckDB reads a table: it scans column segments and prunes them by zone map. The \
-                  rewrite has not been measured here, so it is reported but not offered."
+                  rewrite is not known to help here, so the finding is reported but no fix is \
+                  offered."
                 .into(),
             remedies: vec![remedy(
                 "Narrow the candidate set before paginating",
                 "Give the scan something to prune on instead of reordering the joins.",
                 "Filter on a column whose zone maps can skip row groups, so the page is chosen \
-                 from a fraction of the table, and prefer keyset pagination over a deep `OFFSET`.",
+                 from a fraction of the table, and prefer keyset pagination over a deep OFFSET.",
                 "Pruning removes row groups from the scan entirely, which is the lever this \
                  storage model actually offers.",
                 "WHERE created >= :since ORDER BY created DESC LIMIT 20",

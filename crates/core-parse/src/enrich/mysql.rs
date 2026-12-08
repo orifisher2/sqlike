@@ -26,9 +26,9 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         "leading-wildcard-like" => common::leading_wildcard(remedy(
             "Use a FULLTEXT index for word search",
             "If you need substring or word matching, use MySQL full-text search.",
-            "Add a `FULLTEXT` index and query it with `MATCH(col) AGAINST(...)`, using an ngram \
+            "Add a FULLTEXT index and query it with `MATCH(col) AGAINST(...)`, using an ngram \
              parser for substring matches.",
-            "Full-text search is indexed, unlike a leading-wildcard `LIKE` scan.",
+            "Full-text search is indexed, unlike a leading-wildcard LIKE scan.",
             "ALTER TABLE t ADD FULLTEXT(col)",
         )),
 
@@ -36,7 +36,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             "Join a derived table instead of inlining",
             "MySQL has no array parameter, so pass the values as one argument and join them.",
             "On MySQL 8 use `JSON_TABLE` over a JSON array argument, or load the values into a temp \
-             table and `JOIN` on it.",
+             table and JOIN on it.",
             "The statement stays small and the plan does not grow with the value count.",
             "JOIN JSON_TABLE(?, '$[*]' COLUMNS (id INT PATH '$')) AS v ON t.id = v.id",
         )),
@@ -70,7 +70,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "If the allowed set is small and known, list what you want instead.",
                 "Replace `status <> 'done'` with `status IN ('open', 'pending')` when the allowed \
                  values are known.",
-                "An `IN` of the wanted values seeks a few index ranges instead of reading all of \
+                "An IN of the wanted values seeks a few index ranges instead of reading all of \
                  them.",
                 "WHERE status IN ('open', 'pending')",
             )],
@@ -87,7 +87,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
                 "Validate the values, or store the proper type",
                 "Catch bad values instead of letting them coerce to 0 or NULL.",
                 "Validate the column before casting, change the column to the target type, or run \
-                 in `STRICT` SQL mode so a bad cast errors instead of coercing.",
+                 in STRICT SQL mode so a bad cast errors instead of coercing.",
                 "A typed column (or strict mode) surfaces bad data instead of silently zeroing it.",
                 "ALTER TABLE t MODIFY c INT",
             )],
@@ -107,8 +107,8 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         ),
 
         "order-by-not-in-distinct-select" => common::order_by_not_in_distinct(
-            "Under the default `ONLY_FULL_GROUP_BY`, MySQL rejects an `ORDER BY` on a column the \
-             `DISTINCT` didn't project, so the query will not run.",
+            "Under the default `ONLY_FULL_GROUP_BY`, MySQL rejects an ORDER BY on a column the \
+             DISTINCT didn't project, so the query will not run.",
             remedy(
                 "Add the column to the SELECT list",
                 "Order by something the DISTINCT actually projected.",
@@ -125,7 +125,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             remedy(
                 "Group it or aggregate it",
                 "Every SELECT column must be grouped or inside an aggregate.",
-                "Add the column to `GROUP BY`, or wrap it in an aggregate such as `MAX(col)`.",
+                "Add the column to GROUP BY, or wrap it in an aggregate such as `MAX(col)`.",
                 "The query is then valid under ONLY_FULL_GROUP_BY.",
                 "SELECT k, MAX(col) FROM t GROUP BY k",
             ),
@@ -158,11 +158,11 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         ),
 
         "integer-division" => common::integer_division(
-            "MySQL's `/` returns a decimal (`5 / 2` is `2.5`), so you get a fractional result where \
-             other engines truncate; integer division is the `DIV` operator.",
+            "MySQL's `/` returns a decimal (`5 / 2` is `2.5`), so you get a fractional result \
+             where other engines truncate. Integer division is the DIV operator.",
             remedy(
                 "Use DIV for integer division",
-                "Pick `/` for a decimal or `DIV` for an integer quotient, on purpose.",
+                "Pick `/` for a decimal or DIV for an integer quotient, on purpose.",
                 "Use `a DIV b` when you want integer division, or keep `/` for the decimal result.",
                 "Being explicit avoids the wrong numeric type flowing downstream.",
                 "SELECT a DIV b",
@@ -171,7 +171,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
 
         "not-equals-excludes-null" => common::not_equals_excludes_null(remedy(
             "Negate the null-safe equal",
-            "MySQL has no `IS DISTINCT FROM`; negate the null-safe `<=>` instead.",
+            "MySQL has no IS DISTINCT FROM; negate the null-safe `<=>` instead.",
             "Replace `col <> v` with `NOT (col <=> v)` (or add `OR col IS NULL`).",
             "`<=>` treats NULL as a value, so negating it keeps NULL rows.",
             "WHERE NOT (col <=> v)",
@@ -184,12 +184,12 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         // so the copy asks the reader to check rather than presenting the swap as equivalent.
         "like-without-wildcard" => Parts {
             title: "LIKE with no wildcard is close to equality".into(),
-            what: "The `LIKE` pattern contains no `%` or `_`, so it matches one exact string."
+            what: "The LIKE pattern contains no `%` or `_`, so it matches one exact string."
                 .into(),
-            why: "`LIKE` without a wildcard does the work of `=` but reads as a pattern match, and \
+            why: "LIKE without a wildcard does the work of `=` but reads as a pattern match, and \
                   `=` is usually the faster of the two here. They are not always the same test: \
                   under a PAD SPACE collation, the default before 8.0, `=` ignores trailing \
-                  spaces while `LIKE` does not, so a value stored as `'term '` matches one form \
+                  spaces while LIKE does not, so a value stored as `'term '` matches one form \
                   and not the other."
                 .into(),
             remedies: vec![remedy(

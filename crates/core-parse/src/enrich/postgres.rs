@@ -54,7 +54,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         },
 
         "like-on-numeric-column" => common::like_on_numeric(
-            "Postgres has no operator to match `LIKE` against a number, so this raises an error and \
+            "Postgres has no operator to match LIKE against a number, so this raises an error and \
              the query will not run.",
             remedy(
                 "Compare like types",
@@ -67,7 +67,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         ),
 
         "order-by-not-in-distinct-select" => common::order_by_not_in_distinct(
-            "Postgres rejects ordering by a column that isn't in the `SELECT DISTINCT` list, so the \
+            "Postgres rejects ordering by a column that isn't in the SELECT DISTINCT list, so the \
              query will not run.",
             remedy(
                 "Add the column to the SELECT list",
@@ -85,7 +85,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             remedy(
                 "Group it or aggregate it",
                 "Every SELECT column must be grouped or inside an aggregate.",
-                "Add the column to `GROUP BY`, or wrap it in an aggregate such as `MAX(col)`.",
+                "Add the column to GROUP BY, or wrap it in an aggregate such as `MAX(col)`.",
                 "The query is then valid and its result is well-defined.",
                 "SELECT k, MAX(col) FROM t GROUP BY k",
             ),
@@ -132,7 +132,7 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             "Use IS DISTINCT FROM",
             "Compare with the null-safe inequality so NULL rows are kept.",
             "Replace `col <> v` with `col IS DISTINCT FROM v` (or add `OR col IS NULL`).",
-            "`IS DISTINCT FROM` treats NULL as an ordinary value, so NULL rows are included.",
+            "IS DISTINCT FROM treats NULL as an ordinary value, so NULL rows are included.",
             "WHERE col IS DISTINCT FROM v",
         )),
 
@@ -143,19 +143,19 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
         // fix. Recommending it anyway would point at a rewrite the product will not apply.
         "or-in-join-on" => Parts {
             title: "OR in the JOIN ON, which Postgres can still index".into(),
-            what: "A join `ON` condition contains `OR`, so the join key is no longer a single \
+            what: "A join ON condition contains OR, so the join key is no longer a single \
                    equality."
                 .into(),
-            why: "An `OR` rules out a hash or merge join, so the planner falls back to a nested \
+            why: "An OR rules out a hash or merge join, so the planner falls back to a nested \
                   loop. That is not usually a scan here: when each branch's column is indexed, \
                   Postgres reaches both through a bitmap OR and fetches only matching rows. \
-                  Splitting the join into one branch per arm is measured either side of break-even \
-                  on this engine, so it is not offered as a fix."
+                  Splitting the join into one branch per arm can be faster or slower on this \
+                  engine, so it is not offered as a fix."
                 .into(),
             remedies: vec![remedy(
                 "Check the plan before restructuring",
                 "Confirm what the join actually does before rewriting it.",
-                "Run `EXPLAIN` and look for a `BitmapOr` over the branch columns. If it is there, \
+                "Run EXPLAIN and look for a `BitmapOr` over the branch columns. If it is there, \
                  the join is already indexed. If it is a sequential scan, index each branch column.",
                 "The rewrite that helps other engines trades a working indexed pass for two joins \
                  here, so the plan decides whether there is anything to fix.",
