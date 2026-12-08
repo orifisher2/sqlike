@@ -24,8 +24,13 @@ use serde_json::Value;
 
 use super::Lines;
 use crate::dialect::Dialect;
-use crate::model::ty::Type;
 use crate::schema::Schema;
+use columns::integer_columns;
+use terms::symbol;
+pub(super) use terms::{column, eval, flipped, range};
+
+mod columns;
+mod terms;
 
 /// Both queries of a pair with their comparisons in canonical form, or both unchanged when either
 /// does not parse as one statement. The integer rewrites trust a column only where both queries
@@ -71,149 +76,11 @@ fn edit(sql: &str, json: &Value, ints: &HashSet<String>) -> String {
     out
 }
 
-/// The column names an integer rewrite may trust: integer in every schema table the statements read
-/// that has them, when no CTE or derived table in either could stand in for one, and not a
-/// select-list alias in either.
-fn integer_columns(stmts: &[&Value], schema: &Schema) -> HashSet<String> {
-    let mut read = HashSet::new();
-    let mut aliases = HashSet::new();
-    let mut opaque = false;
-    for stmt in stmts {
-        scan(stmt, &mut read, &mut aliases, &mut opaque);
-    }
-    if opaque {
-        return HashSet::new();
-    }
-    let tables: Vec<_> = schema
-        .tables()
-        .into_iter()
-        .filter(|(name, _)| read.contains(&name.to_lowercase()))
-        .map(|(_, t)| t)
-        .collect();
-    let mut ints = HashSet::new();
-    let mut other = HashSet::new();
-    for t in tables {
-        for c in &t.columns {
-            let name = c.name.normalized();
-            if c.ty == Type::Integer {
-                ints.insert(name);
-            } else {
-                other.insert(name);
-            }
-        }
-    }
-    ints.retain(|c| !other.contains(c) && !aliases.contains(c));
-    ints
-}
-
-fn scan(v: &Value, read: &mut HashSet<String>, aliases: &mut HashSet<String>, opaque: &mut bool) {
-    match v {
-        Value::Object(o) => {
-            if o.contains_key("Derived") || o.get("with").is_some_and(|w| !w.is_null()) {
-                *opaque = true;
-            }
-            if let Some(Value::Object(t)) = o.get("Table") {
-                if let Some(last) = t
-                    .get("name")
-                    .and_then(Value::as_array)
-                    .and_then(|n| n.last())
-                {
-                    if let Some(name) = last.pointer("/Identifier/value").and_then(Value::as_str) {
-                        read.insert(name.to_lowercase());
-                    }
-                }
-            }
-            if let Some(alias) = o
-                .get("ExprWithAlias")
-                .and_then(|a| a.pointer("/alias/value"))
-                .and_then(Value::as_str)
-            {
-                aliases.insert(alias.to_lowercase());
-            }
-            o.values().for_each(|x| scan(x, read, aliases, opaque));
-        }
-        Value::Array(a) => a.iter().for_each(|x| scan(x, read, aliases, opaque)),
-        _ => {}
-    }
-}
-
 struct Canon<'a> {
     sql: &'a str,
     lines: Lines,
     ints: &'a HashSet<String>,
     edits: Vec<(usize, usize, String)>,
-}
-
-/// An integer literal's value, through `Nested` and integer `+ - *`.
-pub(super) fn eval(v: &Value) -> Option<i64> {
-    if let Some(n) = v.pointer("/Value/value/Number/0").and_then(Value::as_str) {
-        return integral(n);
-    }
-    if let Some(inner) = v.get("Nested") {
-        return eval(inner);
-    }
-    if let Some(u) = v.get("UnaryOp") {
-        return match u.get("op")?.as_str()? {
-            "Minus" => eval(u.get("expr")?)?.checked_neg(),
-            "Plus" => eval(u.get("expr")?),
-            _ => None,
-        };
-    }
-    let b = v.get("BinaryOp")?;
-    let (l, r) = (eval(b.get("left")?)?, eval(b.get("right")?)?);
-    match b.get("op")?.as_str()? {
-        "Plus" => l.checked_add(r),
-        "Minus" => l.checked_sub(r),
-        "Multiply" => l.checked_mul(r),
-        _ => None,
-    }
-}
-
-/// `05`, `5.0` and `5.00` are the integer 5; `5.5` is not an integer.
-fn integral(n: &str) -> Option<i64> {
-    let (whole, frac) = n.split_once('.').unwrap_or((n, ""));
-    if !frac.bytes().all(|b| b == b'0') || whole.is_empty() {
-        return None;
-    }
-    whole.parse().ok()
-}
-
-pub(super) fn flipped(op: &str) -> Option<&'static str> {
-    Some(match op {
-        "Gt" => "Lt",
-        "GtEq" => "LtEq",
-        "Lt" => "Gt",
-        "LtEq" => "GtEq",
-        "Eq" => "Eq",
-        "NotEq" => "NotEq",
-        _ => return None,
-    })
-}
-
-fn symbol(op: &str) -> Option<&'static str> {
-    Some(match op {
-        "Gt" => ">",
-        "GtEq" => ">=",
-        "Lt" => "<",
-        "LtEq" => "<=",
-        "Eq" => "=",
-        "NotEq" => "<>",
-        _ => return None,
-    })
-}
-
-/// A bare column: `seats` or `t.seats`, with its name.
-pub(super) fn column(v: &Value) -> Option<String> {
-    let ident = match v {
-        Value::Object(o) if o.contains_key("Identifier") => o.get("Identifier")?,
-        Value::Object(o) => o.get("CompoundIdentifier")?.as_array()?.last()?,
-        _ => return None,
-    };
-    let name = ident.get("value")?.as_str()?;
-    Some(match ident.get("quote_style") {
-        Some(Value::Null) | None => name.to_lowercase(),
-        Some(_) => name.to_string(),
-    })
 }
 
 impl Canon<'_> {
@@ -384,52 +251,6 @@ impl Canon<'_> {
         }
         self.edits.push((start, end, text));
         true
-    }
-}
-
-/// The byte range the leaves of `v` cover in `sql`, widened to keep parentheses balanced.
-pub(super) fn range(sql: &str, lines: &Lines, v: &Value) -> Option<(usize, usize)> {
-    let mut spans = Vec::new();
-    leaf_spans(v, &mut spans);
-    let at = |p: &Value| -> Option<usize> {
-        Some(lines.byte_at(sql, p.get("line")?.as_u64()?, p.get("column")?.as_u64()?))
-    };
-    let mut start = usize::MAX;
-    let mut end = 0;
-    for s in spans {
-        start = start.min(at(s.get("start")?)?);
-        end = end.max(at(s.get("end")?)?);
-    }
-    if start >= end {
-        return None;
-    }
-    // A `Nested` operand's parentheses are not leaves: take in each one the range opens or
-    // closes.
-    loop {
-        let t = &sql[start..end];
-        let (open, close) = (t.matches('(').count(), t.matches(')').count());
-        if close > open {
-            start = sql[..start].rfind('(')?;
-        } else if open > close {
-            end += sql[end..].find(')')? + 1;
-        } else {
-            return Some((start, end));
-        }
-    }
-}
-
-fn leaf_spans<'v>(v: &'v Value, out: &mut Vec<&'v Value>) {
-    match v {
-        Value::Object(o) => {
-            if let Some(span) = o.get("span") {
-                out.push(span);
-            }
-            o.iter()
-                .filter(|(k, _)| *k != "span")
-                .for_each(|(_, x)| leaf_spans(x, out));
-        }
-        Value::Array(a) => a.iter().for_each(|x| leaf_spans(x, out)),
-        _ => {}
     }
 }
 
