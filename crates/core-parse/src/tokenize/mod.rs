@@ -902,24 +902,34 @@ fn collect(
     Ok(())
 }
 
-/// Function names the rules match on that are not in [`BUILTINS`]. The `divergence` test calls each
-/// one, so a name a rule starts reading without being listed here shows up as a difference.
-const RULE_FUNCTIONS: &[&str] = &[
+/// Function names the rules or the equivalence prover read that are not in [`BUILTINS`]. The
+/// `divergence` test calls the rules' ones, so a name a rule starts reading without being listed
+/// here shows up as a difference. One the prover starts reading unlisted costs proofs through a
+/// client, never a wrong verdict (UR19e step 1).
+const READ_FUNCTIONS: &[&str] = &[
     "btrim",
     "character_length",
+    "cume_dist",
     "curdate",
     "getdate",
+    "grouping",
     "isnull",
+    "lpad",
     "ltrim",
+    "nth_value",
+    "percent_rank",
+    "repeat",
+    "rpad",
     "rtrim",
+    "strftime",
     "year",
 ];
 
 /// A name the engine reads when it is called: every engine's aggregates, the volatile functions,
-/// and [`RULE_FUNCTIONS`]. Kept only in call position (UR1, D1): `stddev(x)` is engine vocabulary,
+/// and [`READ_FUNCTIONS`]. Kept only in call position (UR1, D1): `stddev(x)` is engine vocabulary,
 /// while a column named `variance` is the user's.
 fn is_engine_function(name: &str) -> bool {
-    aggregate_somewhere(name) || VOLATILE_FNS.contains(&name) || RULE_FUNCTIONS.contains(&name)
+    aggregate_somewhere(name) || VOLATILE_FNS.contains(&name) || READ_FUNCTIONS.contains(&name)
 }
 
 /// The functions SQL writes without parentheses. sqlparser reads each as a `Function` with no
@@ -1597,6 +1607,28 @@ mod tests {
         assert!(p.contains("stddev(") && p.contains("bool_or("), "{p}");
         assert!(!p.contains("variance"), "{p}");
         assert!(!pg("SELECT stddev FROM t").payload.contains("stddev"));
+    }
+
+    /// The names the equivalence prover reads are kept the same way (UR19e step 1).
+    #[test]
+    fn prover_function_names_stay_only_when_called() {
+        for f in [
+            "grouping",
+            "lpad",
+            "rpad",
+            "repeat",
+            "strftime",
+            "cume_dist",
+            "percent_rank",
+            "nth_value",
+        ] {
+            let called = pg(&format!("SELECT {f}(a, b) FROM t")).payload;
+            assert!(called.contains(&format!("{f}(")), "{called}");
+            assert!(
+                !pg(&format!("SELECT {f} FROM t")).payload.contains(f),
+                "{f}"
+            );
+        }
     }
 
     /// A MySQL schema with values the walk does not reach is tokenized, not refused (UR1, E), and
