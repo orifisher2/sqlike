@@ -13,8 +13,8 @@
 //!   `BETWEEN` becomes its two bounds, so `seats > 4 AND seats < 11` meets `BETWEEN 5 AND 10`.
 //!
 //! Exact or not at all: integers only, no division between literals, and the integer rewrites only
-//! where every table the statement reads agrees the column is an integer and no CTE or derived
-//! table could stand in for one. Each rewrite edits the comparison's own text, so the rest of the
+//! where every table the pair reads agrees the column is an integer and no CTE or derived table in
+//! either query could stand in for one. Each rewrite edits the comparison's own text, so the rest of the
 //! query reaches the tokenizer as the user wrote it. `check` does not use this: its findings point
 //! at positions in the user's query.
 
@@ -27,29 +27,42 @@ use crate::dialect::Dialect;
 use crate::model::ty::Type;
 use crate::schema::Schema;
 
-/// `sql` with its comparisons in canonical form, or `sql` unchanged when it does not parse as one
-/// statement.
-pub(super) fn canonical(sql: &str, schema: Option<&str>, dialect: Dialect) -> String {
-    let Ok(stmts) = crate::parser::parse(sql, dialect) else {
-        return sql.to_string();
-    };
-    let [stmt] = stmts.as_slice() else {
-        return sql.to_string();
-    };
-    let Ok(json) = serde_json::to_value(stmt) else {
-        return sql.to_string();
+/// Both queries of a pair with their comparisons in canonical form, or both unchanged when either
+/// does not parse as one statement. The integer rewrites trust a column only where both queries
+/// would: rewriting one query and not its partner leaves `SAL < 11` against `SAL <= 10`, which the
+/// server cannot match (UR19e step 2).
+pub(super) fn canonical(
+    a: &str,
+    b: &str,
+    schema: Option<&str>,
+    dialect: Dialect,
+) -> (String, String) {
+    let (Some(ja), Some(jb)) = (statement(a, dialect), statement(b, dialect)) else {
+        return (a.to_string(), b.to_string());
     };
     let ints = schema
         .and_then(|ddl| Schema::from_ddl_with(ddl, dialect).ok())
-        .map(|s| integer_columns(&json, &s))
+        .map(|s| integer_columns(&[&ja, &jb], &s))
         .unwrap_or_default();
+    (edit(a, &ja, &ints), edit(b, &jb, &ints))
+}
+
+fn statement(sql: &str, dialect: Dialect) -> Option<Value> {
+    let stmts = crate::parser::parse(sql, dialect).ok()?;
+    let [stmt] = stmts.as_slice() else {
+        return None;
+    };
+    serde_json::to_value(stmt).ok()
+}
+
+fn edit(sql: &str, json: &Value, ints: &HashSet<String>) -> String {
     let mut c = Canon {
         sql,
         lines: Lines::of(sql),
         ints,
         edits: Vec::new(),
     };
-    c.walk(&json);
+    c.walk(json);
     let mut out = sql.to_string();
     c.edits.sort_by_key(|e| std::cmp::Reverse(e.0));
     for (start, end, text) in c.edits {
@@ -58,13 +71,16 @@ pub(super) fn canonical(sql: &str, schema: Option<&str>, dialect: Dialect) -> St
     out
 }
 
-/// The column names an integer rewrite may trust: integer in every schema table the statement reads
-/// that has them, when no CTE or derived table could stand in for one, and not a select-list alias.
-fn integer_columns(stmt: &Value, schema: &Schema) -> HashSet<String> {
+/// The column names an integer rewrite may trust: integer in every schema table the statements read
+/// that has them, when no CTE or derived table in either could stand in for one, and not a
+/// select-list alias in either.
+fn integer_columns(stmts: &[&Value], schema: &Schema) -> HashSet<String> {
     let mut read = HashSet::new();
     let mut aliases = HashSet::new();
     let mut opaque = false;
-    scan(stmt, &mut read, &mut aliases, &mut opaque);
+    for stmt in stmts {
+        scan(stmt, &mut read, &mut aliases, &mut opaque);
+    }
     if opaque {
         return HashSet::new();
     }
@@ -124,7 +140,7 @@ fn scan(v: &Value, read: &mut HashSet<String>, aliases: &mut HashSet<String>, op
 struct Canon<'a> {
     sql: &'a str,
     lines: Lines,
-    ints: HashSet<String>,
+    ints: &'a HashSet<String>,
     edits: Vec<(usize, usize, String)>,
 }
 
@@ -424,7 +440,25 @@ mod tests {
     const SCHEMA: &str = "CREATE TABLE s (id int PRIMARY KEY, seats int NOT NULL, price numeric)";
 
     fn canon(sql: &str) -> String {
-        canonical(sql, Some(SCHEMA), Dialect::Postgres)
+        canonical(sql, sql, Some(SCHEMA), Dialect::Postgres).0
+    }
+
+    fn pair(a: &str, b: &str, schema: &str) -> (String, String) {
+        canonical(a, b, Some(schema), Dialect::Postgres)
+    }
+
+    /// One query of a pair is not rewritten unless its partner can be too (UR19e step 2).
+    #[test]
+    fn the_integer_rewrites_take_both_queries_or_neither() {
+        let top = "SELECT id FROM s WHERE seats < 11";
+        let derived = "SELECT id FROM (SELECT id, seats FROM s) AS t WHERE seats < 11";
+        assert_eq!(pair(top, derived, SCHEMA), (top.into(), derived.into()));
+        let other = "CREATE TABLE s (id int PRIMARY KEY, seats int NOT NULL, price numeric); \
+                     CREATE TABLE r (id int PRIMARY KEY, seats text)";
+        let joined = "SELECT s.id FROM s JOIN r ON s.id = r.id WHERE s.seats < 11";
+        assert_eq!(pair(top, joined, other), (top.into(), joined.into()));
+        let (a, _) = pair(top, top, SCHEMA);
+        assert_eq!(a, "SELECT id FROM s WHERE seats <= 10");
     }
 
     #[test]
