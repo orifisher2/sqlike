@@ -9,7 +9,7 @@
     "sqlike-precommit": "bin/precommit.mjs"
   },
   "dependencies": {
-    "@sqlike/cli": "^0.4.12"
+    "@sqlike/cli": "^0.4.13"
   },
   "engines": {
     "node": ">=18"
