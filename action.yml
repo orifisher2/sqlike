@@ -1,5 +1,5 @@
 name: sqlike
-description: Deterministic SQL checks on the files your pull request changed: validity, anti-patterns, index advice, and whether a rewrite still returns the same rows.
+description: "Deterministic SQL checks on the files your pull request changed: validity, anti-patterns, index advice, and whether a rewrite still returns the same rows."
 author: sqlike
 branding:
   icon: database
