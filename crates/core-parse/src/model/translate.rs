@@ -1982,9 +1982,16 @@ fn interval_parts(iv: &ast::Interval) -> Option<(i64, i64, i64)> {
         None => {
             let mut acc = (0, 0, 0);
             let mut parts = text.split_whitespace();
-            while let Some(n) = parts.next() {
+            while let Some(mut n) = parts.next() {
+                // Postgres reads a lone `-` as the sign of the next number: `'1 month - 1 day'` is
+                // one month less a day. DuckDB rejects that text.
+                let mut sign = 1;
+                if n == "-" {
+                    sign = -1;
+                    n = parts.next()?;
+                }
                 let unit = parts.next()?;
-                let (m, d, u) = scale(n.parse::<i64>().ok()?, &unit_field(unit)?)?;
+                let (m, d, u) = scale(sign * n.parse::<i64>().ok()?, &unit_field(unit)?)?;
                 acc = (acc.0 + m, acc.1 + d, acc.2 + u);
             }
             (acc != (0, 0, 0) || !text.trim().is_empty()).then_some(acc)
