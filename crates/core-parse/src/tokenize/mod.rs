@@ -857,6 +857,11 @@ fn collect(
                 if k == "name" && is_keyword_function(o) {
                     continue;
                 }
+                // MySQL's `@@session.sql_mode` is one system variable written as two names; the
+                // second is engine vocabulary too.
+                if k == "CompoundIdentifier" && is_system_variable(val) {
+                    continue;
+                }
                 if k == "group_by" {
                     if let Some([keys, mods]) = val
                         .get("Expressions")
@@ -1086,6 +1091,21 @@ fn ident_raw(o: &Map<String, Value>, sql: &str, lines: &Lines, flags: Flags) -> 
         return Found::No;
     };
     if let Some((start, end)) = span_bytes(span, sql, lines) {
+        // `@x`, a variable or a SQL Server parameter: the `@` is syntax and stays, so the server
+        // still reads a variable; the name after it is private. Case-folded, as the engines read
+        // it (phase AT, D4).
+        if let Kind::Ident { name, quote: None } = &kind {
+            if let Some(rest) = name.text.strip_prefix('@') {
+                return Found::At(Raw {
+                    start: start + 1,
+                    end,
+                    kind: Kind::Ident {
+                        name: Name::new(rest, false),
+                        quote: None,
+                    },
+                });
+            }
+        }
         return Found::At(Raw { start, end, kind });
     }
     // A quoted string used as a relation (`FROM 'events.parquet'`) comes back with an empty span,
@@ -1095,6 +1115,15 @@ fn ident_raw(o: &Map<String, Value>, sql: &str, lines: &Lines, flags: Flags) -> 
         Some(needle) => Found::Unplaced { kind, needle },
         None => Found::Unlocatable("an identifier"),
     }
+}
+
+fn is_system_variable(parts: &Value) -> bool {
+    parts
+        .get(0)
+        .filter(|p| p.get("quote_style").is_none_or(Value::is_null))
+        .and_then(|p| p.get("value"))
+        .and_then(Value::as_str)
+        .is_some_and(|v| v.starts_with("@@"))
 }
 
 /// The ident and its span if it carries private data, `None` if it is not an ident or is one of
@@ -1134,6 +1163,10 @@ fn private_ident(o: &Map<String, Value>, flags: Flags) -> Option<(Kind, &Value, 
     // them (equals-null, `CASE … ELSE NULL`, …). `Value::Null` in particular serializes its value
     // as the bare string `"Null"`, which otherwise looks exactly like an unquoted identifier.
     if !quoted && matches!(lower.as_str(), "null" | "true" | "false" | "default") {
+        return None;
+    }
+    // A system variable (`@@ROWCOUNT`) is engine vocabulary: no user can create one (phase AT, D2).
+    if !quoted && value.starts_with("@@") {
         return None;
     }
     let key = name_key(value, quoted);

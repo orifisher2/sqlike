@@ -1047,6 +1047,18 @@ fn tr_expr(e: &ast::Expr) -> Expr {
             binding: None,
             ty: None,
         }),
+        // MySQL's scoped system variable, `@@session.sql_mode`, parses as a two-part name.
+        ast::Expr::CompoundIdentifier(idents) if is_system_variable(idents) => Expr::Placeholder {
+            kind: PlaceholderKind::Named(
+                idents
+                    .iter()
+                    .map(|i| i.value.to_lowercase())
+                    .collect::<Vec<_>>()
+                    .join("."),
+            ),
+            ty: None,
+            span: conv_span(e.span()),
+        },
         ast::Expr::CompoundIdentifier(idents) => {
             let len = idents.len();
             let name = &idents[len - 1];
@@ -2263,6 +2275,12 @@ fn split_and(e: &ast::Expr, out: &mut Vec<Expr>, depth: u32) {
 /// `@X` and `@x` as one variable under their default settings (phase AT, D4).
 fn is_variable(ident: &ast::Ident) -> bool {
     ident.quote_style.is_none() && ident.value.starts_with('@')
+}
+
+fn is_system_variable(idents: &[ast::Ident]) -> bool {
+    idents
+        .first()
+        .is_some_and(|i| i.quote_style.is_none() && i.value.starts_with("@@"))
 }
 
 fn name_of(ident: &ast::Ident) -> Name {
