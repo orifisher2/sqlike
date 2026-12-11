@@ -1035,6 +1035,11 @@ fn tr_expr(e: &ast::Expr) -> Expr {
         };
     }
     match e {
+        ast::Expr::Identifier(ident) if is_variable(ident) => Expr::Placeholder {
+            kind: PlaceholderKind::Named(ident.value.to_lowercase()),
+            ty: None,
+            span: ident_span(ident),
+        },
         ast::Expr::Identifier(ident) => Expr::Column(ColumnRef {
             qualifier: None,
             name: name_of(ident),
@@ -2250,6 +2255,14 @@ fn split_and(e: &ast::Expr, out: &mut Vec<Expr>, depth: u32) {
     } else {
         out.push(tr_expr(e));
     }
+}
+
+/// `@x` (a variable, or a SQL Server parameter) and `@@x` (a system variable). Only the SQL Server
+/// and MySQL grammars let `@` start an identifier; the others parse `@x` as a placeholder already.
+/// Quoted (`"@x"`, `[@x]`) it is a column's real name. Folded to lower case: all three engines read
+/// `@X` and `@x` as one variable under their default settings (phase AT, D4).
+fn is_variable(ident: &ast::Ident) -> bool {
+    ident.quote_style.is_none() && ident.value.starts_with('@')
 }
 
 fn name_of(ident: &ast::Ident) -> Name {
