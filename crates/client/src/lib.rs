@@ -391,6 +391,9 @@ pub fn diff(
     let text = varq_core_parse::tokenize::detokenize(&text, &pair.map)
         .context("detokenizing equivalence verdict")?;
     let verdict = serde_json::from_str(&text).context("decoding equivalence verdict")?;
+    // OS1: the server returned a row for each order the hidden integers can stand in, and the
+    // values are readable only here.
+    let verdict = varq_core_parse::order_case::resolve(verdict);
     // FL2: the server saw stand-ins for the literals, and a row that separates two groupings of
     // float arithmetic depends on their values. Only this side can look for it.
     Ok(varq_core_parse::float_witness::refine(

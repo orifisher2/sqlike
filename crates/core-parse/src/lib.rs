@@ -14,6 +14,7 @@ pub mod enrich;
 pub mod equivalence;
 pub mod float_witness;
 pub mod model;
+pub mod order_case;
 pub mod parser;
 pub mod plan;
 pub mod result;
