@@ -65,8 +65,14 @@ fn edit(sql: &str, json: &Value, ints: &HashSet<String>) -> String {
         sql,
         lines: Lines::of(sql),
         ints,
+        keys: HashSet::new(),
         edits: Vec::new(),
     };
+    c.keys = whole_keys(json)
+        .into_iter()
+        .filter(|k| eval(k).is_some())
+        .filter_map(|k| c.range(k))
+        .collect();
     c.walk(json);
     let mut out = sql.to_string();
     c.edits.sort_by_key(|e| std::cmp::Reverse(e.0));
@@ -80,7 +86,34 @@ struct Canon<'a> {
     sql: &'a str,
     lines: Lines,
     ints: &'a HashSet<String>,
+    /// Where a whole `ORDER BY`, `GROUP BY` or `DISTINCT ON` key is literal arithmetic. Folded,
+    /// `1 + 1` would reach the server as `2`, a column position (PO1).
+    keys: HashSet<(usize, usize)>,
     edits: Vec<(usize, usize, String)>,
+}
+
+/// Every whole sort, grouping and `DISTINCT ON` key of `v`, at any depth.
+fn whole_keys(v: &Value) -> Vec<&Value> {
+    let mut out = Vec::new();
+    let mut stack = vec![v];
+    while let Some(v) = stack.pop() {
+        match v {
+            Value::Object(o) => {
+                if o.contains_key("options") {
+                    out.extend(o.get("expr"));
+                }
+                let grouped = o.get("group_by").and_then(|g| g.pointer("/Expressions/0"));
+                let distinct = o.get("distinct").and_then(|d| d.get("On"));
+                for list in [grouped, distinct].into_iter().flatten() {
+                    out.extend(list.as_array().into_iter().flatten());
+                }
+                stack.extend(o.values());
+            }
+            Value::Array(a) => stack.extend(a),
+            _ => {}
+        }
+    }
+    out
 }
 
 impl Canon<'_> {
@@ -226,7 +259,7 @@ impl Canon<'_> {
         let Some(n) = eval(v) else {
             return false;
         };
-        if v.pointer("/Value").is_some() {
+        if v.pointer("/Value").is_some() || self.range(v).is_some_and(|r| self.keys.contains(&r)) {
             return false;
         }
         self.replace(v, n.to_string())
@@ -315,6 +348,29 @@ mod tests {
         assert_eq!(
             canon("SELECT id FROM s WHERE seats > 5.0"),
             canon("SELECT id FROM s WHERE seats > 5")
+        );
+    }
+
+    /// A whole key that is literal arithmetic stays as written: folded, `1 + 1` would be read as
+    /// the second column (PO1). Inside a larger key, and everywhere else, it still folds.
+    #[test]
+    fn a_constant_key_is_not_folded_into_a_position() {
+        for sql in [
+            "SELECT id, seats FROM s ORDER BY 1 + 1",
+            "SELECT id, seats FROM s ORDER BY (1 + 1) DESC",
+            "SELECT COUNT(*) FROM s GROUP BY 0 + 1",
+            "SELECT DISTINCT ON (1 + 1) id, seats FROM s",
+            "SELECT id, seats FROM s ORDER BY +2",
+        ] {
+            assert_eq!(canon(sql), sql);
+        }
+        assert_eq!(
+            canon("SELECT id FROM s GROUP BY id, 2 + 3 ORDER BY seats + (1 + 1)"),
+            "SELECT id FROM s GROUP BY id, 2 + 3 ORDER BY seats + (2)"
+        );
+        assert_eq!(
+            canon("SELECT id FROM s ORDER BY 01"),
+            "SELECT id FROM s ORDER BY 1"
         );
     }
 

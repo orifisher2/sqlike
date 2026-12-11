@@ -333,6 +333,9 @@ struct DiffRequest<'a> {
     /// The pair was tokenized with every integer written one way, so two different integer
     /// stand-ins are two different values (UR19); an older client does not say so.
     canonical_numbers: bool,
+    /// Sort, grouping and `DISTINCT ON` keys reach the server as written, so a bare integer there is
+    /// a position the user wrote, never a folded `1 + 1` (PO1); an older client does not say so.
+    keys_as_written: bool,
     protocol: u8,
 }
 
@@ -381,6 +384,7 @@ pub fn diff(
         columns,
         tokenized: true,
         canonical_numbers: true,
+        keys_as_written: true,
         protocol: PROTOCOL,
     })
     .expect("request serializes");

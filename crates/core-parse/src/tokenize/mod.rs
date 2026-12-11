@@ -880,6 +880,18 @@ fn collect(
                         continue;
                     }
                 }
+                // `DISTINCT ON (2)` is a position too, on both engines that have it (PO1).
+                if let Some(keys) = val.get("On").filter(|_| k == "distinct") {
+                    for key in keys
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|x| !is_ordinal(x))
+                    {
+                        collect(key, sql, lines, raw, unplaced, flags)?;
+                    }
+                    continue;
+                }
                 let mut f = flags;
                 f.keep_nums |= matches!(
                     k.as_str(),
@@ -988,7 +1000,8 @@ fn is_interval_text(text: &str) -> bool {
     }
 }
 
-/// A bare integer literal, which as a whole `ORDER BY` or `GROUP BY` key is a column position.
+/// A bare integer literal, which as a whole `ORDER BY`, `GROUP BY` or `DISTINCT ON` key is a column
+/// position.
 fn is_ordinal(v: &Value) -> bool {
     v.get("Value")
         .and_then(|x| x.get("value"))
@@ -1412,6 +1425,22 @@ mod tests {
         assert!(t.payload.contains("GROUP BY 1, 2, "), "{}", t.payload);
         assert!(t.payload.contains("ORDER BY 2 DESC, "), "{}", t.payload);
         for value in ["5", "6", "7"] {
+            assert!(!t.payload.contains(value), "{value} leaked: {}", t.payload);
+        }
+    }
+
+    /// `DISTINCT ON (2)` is a position as well (PO1); a join's `ON` is not a key list, and its
+    /// values stay hidden.
+    #[test]
+    fn distinct_on_positions_are_kept_and_values_are_not() {
+        let t = tokenize(
+            "SELECT DISTINCT ON (2, a + 7) a, b FROM t JOIN u ON t.a = u.a AND u.b > 5",
+            None,
+            Dialect::Postgres,
+        )
+        .expect("tokenizes");
+        assert!(t.payload.contains("DISTINCT ON (2, "), "{}", t.payload);
+        for value in ["5", "7"] {
             assert!(!t.payload.contains(value), "{value} leaked: {}", t.payload);
         }
     }
