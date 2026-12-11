@@ -78,6 +78,7 @@ pub fn refine(
         detail: witness.to_string(),
         by: Confidence::Bounded,
         assuming: None,
+        cases: Vec::new(),
     };
     EquivalenceVerdict::from_facets(facets)
 }

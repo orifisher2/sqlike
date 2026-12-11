@@ -437,6 +437,7 @@ mod tests {
             detail: "x".into(),
             by: Confidence::Structural,
             assuming: None,
+            cases: Vec::new(),
         }
     }
     fn uniform(v: FacetVerdict) -> PropertyReport {

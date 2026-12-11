@@ -71,6 +71,10 @@ pub enum FacetVerdict {
         /// As on `Match`: a difference can rest on an unstated fact just as a match can.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         assuming: Option<Assumption>,
+        /// Set when the row that shows the difference depends on the order of values the server
+        /// cannot see: one case per order, and `detail` then names no row. Empty otherwise.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        cases: Vec<OrderCase>,
     },
     /// Neither proven equal nor proven different — carrying a short `reason` (which tier or
     /// construct left it open), so an undecided facet is never a bare "unknown" (the `04b`
@@ -79,6 +83,16 @@ pub enum FacetVerdict {
     Undecided { reason: String },
     /// The property doesn't apply here (e.g. `order` when neither query defines one).
     NotApplicable,
+}
+
+/// The difference under one order of the hidden integers (OS1). Exactly one case of a verdict
+/// holds for the values the user wrote, and only the client can tell which.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OrderCase {
+    /// The hidden integers as the client sent them, smallest value first.
+    pub ascending: Vec<String>,
+    /// What `detail` would say if this order were known to hold.
+    pub detail: String,
 }
 
 impl FacetVerdict {
@@ -108,10 +122,13 @@ impl FacetVerdict {
                 bound,
                 assuming: Some(a),
             },
-            FacetVerdict::Differ { detail, by, .. } => FacetVerdict::Differ {
+            FacetVerdict::Differ {
+                detail, by, cases, ..
+            } => FacetVerdict::Differ {
                 detail,
                 by,
                 assuming: Some(a),
+                cases,
             },
             // Nothing was decided, so there is no premise to record.
             other => other,
@@ -289,6 +306,7 @@ impl EquivalenceVerdict {
                 detail: reason.clone(),
                 by: Confidence::Structural,
                 assuming: None,
+                cases: Vec::new(),
             };
         }
         Self::from_facets(facets)
@@ -401,7 +419,32 @@ mod tests {
             assuming: None,
             detail: "x".into(),
             by,
+            cases: Vec::new(),
         }
+    }
+
+    /// OS1 D1: a verdict without cases is the JSON it was before the field, so a client that
+    /// knows the field reads a server that does not send it, and the cases survive a premise.
+    #[test]
+    fn cases_are_absent_from_the_wire_when_empty() {
+        let plain = differ(Confidence::Bounded);
+        let json = serde_json::to_string(&plain).unwrap();
+        assert!(!json.contains("cases"), "{json}");
+        assert_eq!(serde_json::from_str::<FacetVerdict>(&json).unwrap(), plain);
+
+        let with = FacetVerdict::Differ {
+            detail: "x".into(),
+            by: Confidence::Bounded,
+            assuming: None,
+            cases: vec![OrderCase {
+                ascending: vec!["8000000".into(), "8000001".into()],
+                detail: "row".into(),
+            }],
+        }
+        .assuming(Assumption::DefaultCollation);
+        let json = serde_json::to_string(&with).unwrap();
+        assert!(json.contains("cases") && json.contains("8000001"), "{json}");
+        assert_eq!(serde_json::from_str::<FacetVerdict>(&json).unwrap(), with);
     }
 
     fn undecided() -> FacetVerdict {
