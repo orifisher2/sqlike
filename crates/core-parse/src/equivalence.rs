@@ -46,6 +46,11 @@ pub enum Assumption {
     /// SQLite declares no date type and stores dates this way by convention; a value in another
     /// form breaks the premise, and the schema cannot say which form the column holds.
     IsoDateText,
+    /// A `SUM` over a float column was read in another grouping, which adds the same values in
+    /// another shape. That is the same number where sums are exact; a float sum rounds, and on
+    /// most engines one unchanged `SUM` already returns a different number when its rows are read
+    /// in another order, so no database shows the two queries to differ (FL3).
+    ExactFloatSums,
 }
 
 /// The verdict for a single property of the result table.
