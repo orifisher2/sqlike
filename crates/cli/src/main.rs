@@ -4,6 +4,7 @@
 //! and exit codes.
 
 mod check;
+mod verdict;
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -13,9 +14,7 @@ use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use owo_colors::{OwoColorize, Stream};
 
-use varq_client::{
-    ColumnReading, Confidence, EquivalenceVerdict, FacetVerdict, Overall, PropertyReport,
-};
+use varq_client::{ColumnReading, EquivalenceVerdict, FacetVerdict, Overall, PropertyReport};
 use varq_core_parse::Dialect;
 
 #[derive(Parser)]
@@ -304,7 +303,7 @@ fn run_diff(
         Some(Ignored::Order) => verdict.ignoring_order(),
         None => verdict,
     };
-    print_verdict(&verdict);
+    verdict::print(&verdict);
     Ok(ExitCode::from(diff_exit_code(&verdict, fail_on)))
 }
 
@@ -345,72 +344,6 @@ fn facet_of(r: &PropertyReport, f: NoteFacet) -> &FacetVerdict {
     }
 }
 
-fn print_verdict(v: &EquivalenceVerdict) {
-    let label = match v.overall {
-        Overall::Equivalent => "equivalent"
-            .if_supports_color(Stream::Stdout, |t| t.green())
-            .to_string(),
-        Overall::EquivalentWithNotes => "equivalent (with notes)"
-            .if_supports_color(Stream::Stdout, |t| t.yellow())
-            .to_string(),
-        Overall::Differs => "not equivalent"
-            .if_supports_color(Stream::Stdout, |t| t.red())
-            .to_string(),
-        Overall::Undecided => "undecided"
-            .if_supports_color(Stream::Stdout, |t| t.blue())
-            .to_string(),
-        Overall::NotComparable => "not comparable"
-            .if_supports_color(Stream::Stdout, |t| t.red())
-            .to_string(),
-    };
-    println!("{label}");
-    // Neither query runs: the answer is the two reasons, and there is no facet vector worth
-    // printing (every facet is Undecided).
-    if let Some(r) = &v.reasons {
-        println!("  A: {}", r.a);
-        println!("  B: {}", r.b);
-        return;
-    }
-    let f = &v.facets;
-    print_facet("columns.arity", &f.columns.arity);
-    print_facet("columns.names", &f.columns.names);
-    print_facet("columns.types", &f.columns.types);
-    print_facet("columns.position", &f.columns.position);
-    print_facet("rows", &f.rows);
-    print_facet("cardinality", &f.cardinality);
-    print_facet("order", &f.order);
-    if let Some(c) = v.confidence {
-        let cl = match c {
-            Confidence::Structural => "structural",
-            Confidence::Empirical => "empirical",
-            Confidence::Bounded => "bounded",
-            Confidence::Formal => "formal",
-        };
-        println!("confidence: {cl}");
-    }
-}
-
-fn print_facet(name: &str, f: &FacetVerdict) {
-    // A counterexample database is multi-line, so it gets its own indented block instead of being
-    // flattened into the parenthesis — the rows are the evidence and have to stay readable.
-    if let FacetVerdict::Differ { detail, .. } = f {
-        if detail.contains('\n') {
-            println!("  {name}: differ");
-            for line in detail.lines() {
-                println!("    {}", line.trim_end());
-            }
-            return;
-        }
-    }
-    let state = match f {
-        FacetVerdict::Match { .. } => "match".to_string(),
-        FacetVerdict::Differ { detail, .. } => format!("differ ({detail})"),
-        FacetVerdict::Undecided { reason } => format!("undecided ({reason})"),
-        FacetVerdict::NotApplicable => "n/a".to_string(),
-    };
-    println!("  {name}: {state}");
-}
-
 /// Read the query from a file, or from stdin when the path is `-`.
 pub(crate) fn read_input(path: &Path) -> Result<String> {
     if path.as_os_str() == "-" {
@@ -427,7 +360,7 @@ pub(crate) fn read_input(path: &Path) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use varq_client::ColumnFacets;
+    use varq_client::{ColumnFacets, Confidence};
 
     fn m() -> FacetVerdict {
         FacetVerdict::matched(Confidence::Structural)

@@ -19,7 +19,7 @@ use varq_core_parse::Dialect;
 // The equivalence verdict types the CLI/agents deserialize — re-exported so a caller depends only
 // on this crate, not `core-parse` directly. The *engine* that computes a verdict stays server-only.
 pub use varq_core_parse::equivalence::{
-    ColumnFacets, ColumnReading, Confidence, EquivalenceVerdict, FacetVerdict, Overall,
+    Assumption, ColumnFacets, ColumnReading, Confidence, EquivalenceVerdict, FacetVerdict, Overall,
     PropertyReport,
 };
 
@@ -336,6 +336,9 @@ struct DiffRequest<'a> {
     /// Sort, grouping and `DISTINCT ON` keys reach the server as written, so a bare integer there is
     /// a position the user wrote, never a folded `1 + 1` (PO1); an older client does not say so.
     keys_as_written: bool,
+    /// This client decodes the `exact_float_sums` premise and shows it (FL3); an older client
+    /// fails on a premise it does not know, so the server sends it only when asked.
+    exact_float_sums: bool,
     protocol: u8,
 }
 
@@ -385,6 +388,7 @@ pub fn diff(
         tokenized: true,
         canonical_numbers: true,
         keys_as_written: true,
+        exact_float_sums: true,
         protocol: PROTOCOL,
     })
     .expect("request serializes");
