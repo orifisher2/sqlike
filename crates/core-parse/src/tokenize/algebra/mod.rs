@@ -26,6 +26,7 @@ use super::Lines;
 use crate::dialect::Dialect;
 use crate::schema::Schema;
 use columns::integer_columns;
+use terms::exact;
 use terms::symbol;
 pub(super) use terms::{column, eval, flipped, range};
 
@@ -152,7 +153,7 @@ impl Canon<'_> {
             return false;
         };
         // The literal goes on the right.
-        let (mut side, mut k, mut op) = match (eval(left), eval(right)) {
+        let (mut side, mut k, mut op) = match (exact(left), exact(right)) {
             (None, Some(k)) => (left, k, op),
             (Some(k), None) => (right, k, flipped(op).unwrap_or(op)),
             _ => return false,
@@ -173,7 +174,7 @@ impl Canon<'_> {
             ) else {
                 return false;
             };
-            let moved = match (iop, eval(il), eval(ir)) {
+            let moved = match (iop, exact(il), exact(ir)) {
                 ("Plus", None, Some(c)) => k.checked_sub(c).map(|k| (il, k, op)),
                 ("Plus", Some(c), None) => k.checked_sub(c).map(|k| (ir, k, op)),
                 ("Minus", None, Some(c)) => k.checked_add(c).map(|k| (il, k, op)),
@@ -183,7 +184,7 @@ impl Canon<'_> {
                 ("Multiply", None, Some(c)) | ("Multiply", Some(c), None)
                     if c != 0 && k % c == 0 =>
                 {
-                    let x = if eval(il).is_none() { il } else { ir };
+                    let x = if exact(il).is_none() { il } else { ir };
                     let op = if c < 0 { flipped(op) } else { Some(op) };
                     op.map(|op| (x, k / c, op))
                 }
@@ -372,6 +373,32 @@ mod tests {
             canon("SELECT id FROM s ORDER BY 01"),
             "SELECT id FROM s ORDER BY 1"
         );
+    }
+
+    /// An exact division between literals in a comparison is its quotient (UR19e step 3, the
+    /// shape of Calcite pair 9). Not exact, by zero, or outside a comparison: left as written.
+    #[test]
+    fn exact_division_in_a_comparison() {
+        assert_eq!(
+            canon("SELECT id FROM s WHERE seats + 10 / 2 = 13"),
+            canon("SELECT id FROM s WHERE seats + 5 = 13")
+        );
+        assert_eq!(
+            canon("SELECT id FROM s WHERE seats > 10 / 2"),
+            "SELECT id FROM s WHERE seats >= 6"
+        );
+        assert_eq!(
+            canon("SELECT id FROM s WHERE seats * 2 = -12 / 3"),
+            "SELECT id FROM s WHERE seats = -2"
+        );
+        for sql in [
+            "SELECT id FROM s WHERE seats > 7 / 2",
+            "SELECT id FROM s WHERE seats + 10 / 0 = 13",
+            "SELECT id FROM s WHERE seats > 0 / 0",
+            "SELECT 10 / 2 FROM s",
+        ] {
+            assert_eq!(canon(sql), sql);
+        }
     }
 
     /// Not exact, not an integer, not known: left as written.

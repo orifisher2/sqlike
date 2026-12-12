@@ -6,25 +6,41 @@ use super::super::Lines;
 
 /// An integer literal's value, through `Nested` and integer `+ - *`.
 pub(in crate::tokenize) fn eval(v: &Value) -> Option<i64> {
+    evaluate(v, false)
+}
+
+/// [`eval`], and also through a division that is exact (UR19e step 3). Only for a comparison's
+/// operands: there only the value is read, and an exact quotient is the same value on every
+/// engine, though `10 / 2` is the decimal `5.0000` on MySQL and `5.0` on DuckDB.
+pub(super) fn exact(v: &Value) -> Option<i64> {
+    evaluate(v, true)
+}
+
+fn evaluate(v: &Value, division: bool) -> Option<i64> {
     if let Some(n) = v.pointer("/Value/value/Number/0").and_then(Value::as_str) {
         return integral(n);
     }
     if let Some(inner) = v.get("Nested") {
-        return eval(inner);
+        return evaluate(inner, division);
     }
     if let Some(u) = v.get("UnaryOp") {
         return match u.get("op")?.as_str()? {
-            "Minus" => eval(u.get("expr")?)?.checked_neg(),
-            "Plus" => eval(u.get("expr")?),
+            "Minus" => evaluate(u.get("expr")?, division)?.checked_neg(),
+            "Plus" => evaluate(u.get("expr")?, division),
             _ => None,
         };
     }
     let b = v.get("BinaryOp")?;
-    let (l, r) = (eval(b.get("left")?)?, eval(b.get("right")?)?);
+    let (l, r) = (
+        evaluate(b.get("left")?, division)?,
+        evaluate(b.get("right")?, division)?,
+    );
     match b.get("op")?.as_str()? {
         "Plus" => l.checked_add(r),
         "Minus" => l.checked_sub(r),
         "Multiply" => l.checked_mul(r),
+        // `7 / 2` truncates on some engines and not others, and `1 / 0` is an error or NULL.
+        "Divide" if division && r != 0 && l % r == 0 => l.checked_div(r),
         _ => None,
     }
 }
