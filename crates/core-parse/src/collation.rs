@@ -28,12 +28,18 @@ use crate::Dialect;
 /// with it, and either can only bring two strings together whose remaining characters already
 /// agree. `'foreign table'` and `'table'` stay distinct; `'a b'` and `'ab'` do not.
 pub fn text_definitely_ne(x: &str, y: &str) -> bool {
-    let plain = |s: &str| {
-        s.chars().any(|c| c.is_ascii_alphanumeric())
-            && s.chars().all(|c| c.is_ascii_alphanumeric() || c == ' ')
-    };
-    let letters = |s: &str| -> String { s.chars().filter(|c| *c != ' ').collect() };
-    plain(x) && plain(y) && !letters(x).eq_ignore_ascii_case(&letters(y))
+    all_text_definitely_ne([x, y])
+}
+
+/// [`text_definitely_ne`] of every two of `values`.
+pub fn all_text_definitely_ne<'a>(values: impl IntoIterator<Item = &'a str>) -> bool {
+    let mut seen = std::collections::BTreeSet::new();
+    values.into_iter().all(|s| {
+        let letters = s.replace(' ', "").to_ascii_lowercase();
+        !letters.is_empty()
+            && letters.bytes().all(|b| b.is_ascii_alphanumeric())
+            && seen.insert(letters)
+    })
 }
 
 /// Whether `x` sorts **before** `y` under every collation these dialects use.

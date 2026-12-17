@@ -10,6 +10,7 @@ use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
+use crate::collation;
 use crate::dialect::Dialect;
 use crate::model::aggregates::aggregate_somewhere;
 use crate::model::expr::VOLATILE_FNS;
@@ -328,6 +329,26 @@ impl Assigner {
         format!("'{}'", words.join(" "))
     }
 
+    /// Whether the strings hidden as a bare `'vqsN'` are two or more and all differ under every
+    /// collation. A string spelled `E'a'` keeps its quote here, which is not plain text, so two
+    /// spellings of one value never pass.
+    fn strings_definitely_differ(&self) -> bool {
+        let plain = LitShape::Str {
+            lead: false,
+            trail: false,
+            has_wild: false,
+        }
+        .tag();
+        let strings: Vec<&str> = self
+            .lit_consistency
+            .iter()
+            .flatten()
+            .filter(|((_, shape), _)| *shape == plain)
+            .map(|((source, _), _)| source.trim_matches('\''))
+            .collect();
+        strings.len() > 1 && collation::all_text_definitely_ne(strings)
+    }
+
     fn literal_for(&mut self, source: &str, shape: LitShape) -> String {
         let key = (source.to_string(), shape.tag());
         if let Some(seen) = &self.lit_consistency {
@@ -492,6 +513,9 @@ pub struct TokenizedPair {
     pub payload_a: String,
     pub payload_b: String,
     pub schema_payload: Option<String>,
+    /// Whether any two different strings of the two queries differ under every collation. The
+    /// server is told this one fact about them, so it can prove a pair that rests on it.
+    pub distinct_strings: bool,
     pub map: TokenMap,
 }
 
@@ -518,6 +542,7 @@ pub fn tokenize_pair(
     let sql_b = fold::fold(&sql_b, schema, dialect);
     let (payload_a, _) = rewrite(&sql_a, dialect, &mut a)?;
     let (payload_b, _) = rewrite(&sql_b, dialect, &mut a)?;
+    let distinct_strings = a.strings_definitely_differ();
     let schema_payload = match schema {
         Some(s) => Some(schema::rewrite_schema(s, dialect, &mut a)?),
         None => None,
@@ -526,6 +551,7 @@ pub fn tokenize_pair(
         payload_a,
         payload_b,
         schema_payload,
+        distinct_strings,
         map: TokenMap {
             replacements: a.replacements,
             ..Default::default()
@@ -555,6 +581,45 @@ mod pair_tests {
             p.payload_a,
             p.payload_b
         );
+    }
+
+    /// The one fact a client tells of its strings, and only when every two of them pass.
+    #[test]
+    fn strings_are_called_distinct_only_when_all_are_plainly_different() {
+        let distinct = |values: &str| {
+            let a = format!("SELECT a FROM t WHERE x IN ({values})");
+            tokenize_pair(&a, "SELECT a FROM t", None, Dialect::Postgres)
+                .unwrap()
+                .distinct_strings
+        };
+        for yes in ["'a', 'b'", "'a', 'b', 'a'", "'foreign table', 'table'"] {
+            assert!(distinct(yes), "{yes}");
+        }
+        for no in [
+            "'a'",               // nothing to compare, so nothing is said
+            "'a', E'a'",         // two spellings of one value
+            "'a', 'A'",          // case
+            "'a', 'a '",         // padding
+            "'ab', 'a b'",       // a space a collation may ignore
+            "'a-b', 'c'",        // punctuation
+            "'a', 'b', 'é'",     // an accent
+            "'a', 'b', 'it''s'", // one that fails fails the pair
+        ] {
+            assert!(!distinct(no), "{no}");
+        }
+    }
+
+    /// A pattern, a date and the schema's own strings are not values the server compares this way.
+    #[test]
+    fn only_the_queries_plain_strings_decide_it() {
+        let p = tokenize_pair(
+            "SELECT a FROM t WHERE x = 'a' AND y LIKE '%a-b%' AND d = '2020-01-01'",
+            "SELECT a FROM t WHERE x = 'b'",
+            Some("CREATE TABLE t (x text CHECK (x IN ('a', 'A', 'no-go')))"),
+            Dialect::Postgres,
+        )
+        .unwrap();
+        assert!(p.distinct_strings);
     }
 
     #[test]

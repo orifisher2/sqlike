@@ -336,6 +336,9 @@ struct DiffRequest<'a> {
     /// Sort, grouping and `DISTINCT ON` keys reach the server as written, so a bare integer there is
     /// a position the user wrote, never a folded `1 + 1` (PO1); an older client does not say so.
     keys_as_written: bool,
+    /// Every two different strings of the pair differ under any collation, so two different string
+    /// stand-ins are two different strings (UR19e). The one thing said of the strings themselves.
+    distinct_strings: bool,
     /// This client decodes the `exact_float_sums` premise and shows it (FL3); an older client
     /// fails on a premise it does not know, so the server sends it only when asked.
     exact_float_sums: bool,
@@ -388,6 +391,7 @@ pub fn diff(
         tokenized: true,
         canonical_numbers: true,
         keys_as_written: true,
+        distinct_strings: pair.distinct_strings,
         exact_float_sums: true,
         protocol: PROTOCOL,
     })

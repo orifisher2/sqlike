@@ -80,6 +80,12 @@ Within one request, the same name maps to the same placeholder, which the analys
 mapping is not sent and bodies are not stored, so requests are not correlated with each other. A
 hostile server could still observe that the same query shape was sent more than once.
 
+When you compare two queries, a literal written the same way twice also maps to the same
+placeholder, so the server can tell where the two queries use the same value. The client adds one
+yes or no for the whole pair: whether its quoted strings are all plainly different from each other,
+meaning they hold only letters, digits and spaces and differ in more than case or spacing. No string
+is sent, and nothing is said about which strings failed.
+
 ### Transport metadata
 
 Source IP, timing and request volume are visible to the backend and its infrastructure providers,
