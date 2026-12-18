@@ -2021,6 +2021,22 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             )],
         },
 
+        "literal-unsupported" => Parts {
+            title: "This literal will not run on this engine".into(),
+            what: "The query writes a typed value in a spelling the engine does not accept.".into(),
+            why: "Each engine has its own spellings of a typed value: DATE '2024-01-01', \
+                  '2024-01-01'::date, {d '2024-01-01'}, INTERVAL '1 day'. The engine selected \
+                  here does not accept this one, so the query fails outright."
+                .into(),
+            remedies: vec![remedy(
+                "Use the engine's own spelling",
+                "A form the engine documents.",
+                "Write the value with CAST, or with the engine's date functions for an interval.",
+                "The query runs, with the same value.",
+                "SELECT * FROM t WHERE d >= CAST('2024-01-01' AS DATE)",
+            )],
+        },
+
         "qualify-unsupported" => Parts {
             title: "QUALIFY will not run on this engine".into(),
             what: "The query filters window results with QUALIFY.".into(),
