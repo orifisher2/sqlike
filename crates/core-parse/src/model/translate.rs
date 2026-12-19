@@ -1964,7 +1964,7 @@ fn filtered_aggregate(call: Expr, pred: Expr) -> Expr {
 /// collapsing them would make `date + INTERVAL '1' MONTH` foldable to a wrong answer. Anything not
 /// confidently interpretable — a range (`DAY TO SECOND`), a declared precision, an expression
 /// rather than a literal — declines to `Opaque` rather than guessing.
-fn interval_parts(iv: &ast::Interval) -> Option<(i64, i64, i64)> {
+pub(crate) fn interval_parts(iv: &ast::Interval) -> Option<(i64, i64, i64)> {
     if iv.last_field.is_some()
         || iv.leading_precision.is_some()
         || iv.fractional_seconds_precision.is_some()

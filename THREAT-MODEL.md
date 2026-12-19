@@ -86,6 +86,11 @@ yes or no for the whole pair: whether its quoted strings are all plainly differe
 meaning they hold only letters, digits and spaces and differ in more than case or spacing. No string
 is sent, and nothing is said about which strings failed.
 
+On Postgres and DuckDB the client adds a second yes or no: whether every interval the pair writes as
+text, such as `INTERVAL '30 days'`, is one the engine reads. The server already sees that the value
+is an interval, and in `INTERVAL '3' MONTH` its unit. The length, and any unit written inside the
+text, are not sent.
+
 ### Transport metadata
 
 Source IP, timing and request volume are visible to the backend and its infrastructure providers,

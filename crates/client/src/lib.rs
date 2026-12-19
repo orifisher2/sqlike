@@ -339,6 +339,9 @@ struct DiffRequest<'a> {
     /// Every two different strings of the pair differ under any collation, so two different string
     /// stand-ins are two different strings (UR19e). The one thing said of the strings themselves.
     distinct_strings: bool,
+    /// Every interval the pair writes as text is one the engine reads, so a hidden interval is the
+    /// same as itself (UR19f). The length and any unit in the text stay hidden.
+    valid_intervals: bool,
     /// This client decodes the `exact_float_sums` premise and shows it (FL3); an older client
     /// fails on a premise it does not know, so the server sends it only when asked.
     exact_float_sums: bool,
@@ -392,6 +395,7 @@ pub fn diff(
         canonical_numbers: true,
         keys_as_written: true,
         distinct_strings: pair.distinct_strings,
+        valid_intervals: pair.valid_intervals,
         exact_float_sums: true,
         protocol: PROTOCOL,
     })

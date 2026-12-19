@@ -53,7 +53,7 @@ pub(super) fn canonical(
     (edit(a, &ja, &ints), edit(b, &jb, &ints))
 }
 
-fn statement(sql: &str, dialect: Dialect) -> Option<Value> {
+pub(super) fn statement(sql: &str, dialect: Dialect) -> Option<Value> {
     let stmts = crate::parser::parse(sql, dialect).ok()?;
     let [stmt] = stmts.as_slice() else {
         return None;

@@ -23,6 +23,7 @@ mod algebra;
 mod detok;
 mod finalize;
 mod fold;
+mod intervals;
 mod path;
 mod schema;
 mod unwalked;
@@ -516,6 +517,9 @@ pub struct TokenizedPair {
     /// Whether any two different strings of the two queries differ under every collation. The
     /// server is told this one fact about them, so it can prove a pair that rests on it.
     pub distinct_strings: bool,
+    /// Whether every interval the pair writes as text is one the engine reads (UR19f). Told to the
+    /// server as one yes or no, so it can compare a hidden interval with itself.
+    pub valid_intervals: bool,
     pub map: TokenMap,
 }
 
@@ -543,6 +547,7 @@ pub fn tokenize_pair(
     let (payload_a, _) = rewrite(&sql_a, dialect, &mut a)?;
     let (payload_b, _) = rewrite(&sql_b, dialect, &mut a)?;
     let distinct_strings = a.strings_definitely_differ();
+    let valid_intervals = intervals::valid([&sql_a, &sql_b], dialect);
     let schema_payload = match schema {
         Some(s) => Some(schema::rewrite_schema(s, dialect, &mut a)?),
         None => None,
@@ -552,6 +557,7 @@ pub fn tokenize_pair(
         payload_b,
         schema_payload,
         distinct_strings,
+        valid_intervals,
         map: TokenMap {
             replacements: a.replacements,
             ..Default::default()
