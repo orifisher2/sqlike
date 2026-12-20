@@ -762,9 +762,21 @@ fn tr_table_with_joins(twj: &ast::TableWithJoins) -> (From, Vec<Expr>) {
             continue;
         }
         let (kind, constraint) = tr_join_operator(&join.join_operator);
+        let mut right = tr_table_factor(&join.relation);
+        // An APPLY's right side sees the tables to its left without the word LATERAL: SQL Server
+        // runs `FROM t CROSS APPLY (SELECT .. WHERE u.id = t.id) AS x`, and read as a plain derived
+        // table `t` was out of scope there and `check` reported it as an unknown alias.
+        if matches!(
+            join.join_operator,
+            ast::JoinOperator::CrossApply | ast::JoinOperator::OuterApply
+        ) {
+            if let From::Relation(RelationRef::Derived { lateral, .. }) = &mut right {
+                *lateral = true;
+            }
+        }
         acc = From::Join(Box::new(Join {
             left: acc,
-            right: tr_table_factor(&join.relation),
+            right,
             kind,
             constraint,
             span: conv_span(join.span()),
