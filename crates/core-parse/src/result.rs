@@ -93,6 +93,8 @@ impl Category {
             | "qualify-unsupported"
             // TL1: a typed or interval literal the engine does not accept.
             | "literal-unsupported"
+            // VA1: another engine's syntax.
+            | "syntax-unsupported"
             // CT2: a table the query reads has a column type the engine does not have.
             | "unknown-column-type" => Validity,
 

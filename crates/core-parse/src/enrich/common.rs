@@ -2037,6 +2037,23 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             )],
         },
 
+        "syntax-unsupported" => Parts {
+            title: "This syntax will not run on this engine".into(),
+            what: "The query uses syntax from another engine, which this one does not accept."
+                .into(),
+            why: "Engines share most of SQL and differ at the edges: LIMIT or TOP, RETURNING or \
+                  OUTPUT, LATERAL or CROSS APPLY, double quotes or backticks around a name. The \
+                  engine selected here does not accept this form, so the query fails outright."
+                .into(),
+            remedies: vec![remedy(
+                "Use the engine's own form",
+                "The suggestion names it.",
+                "Rewrite the construct in the form the engine documents.",
+                "The query runs, with the same result.",
+                "SELECT TOP (10) id FROM t ORDER BY id",
+            )],
+        },
+
         "qualify-unsupported" => Parts {
             title: "QUALIFY will not run on this engine".into(),
             what: "The query filters window results with QUALIFY.".into(),
