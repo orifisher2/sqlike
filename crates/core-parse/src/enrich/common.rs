@@ -2021,38 +2021,17 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             )],
         },
 
-        "literal-unsupported" => Parts {
-            title: "This literal will not run on this engine".into(),
-            what: "The query writes a typed value in a spelling the engine does not accept.".into(),
-            why: "Each engine has its own spellings of a typed value: DATE '2024-01-01', \
-                  '2024-01-01'::date, {d '2024-01-01'}, INTERVAL '1 day'. The engine selected \
-                  here does not accept this one, so the query fails outright."
-                .into(),
-            remedies: vec![remedy(
-                "Use the engine's own spelling",
-                "A form the engine documents.",
-                "Write the value with CAST, or with the engine's date functions for an interval.",
-                "The query runs, with the same value.",
-                "SELECT * FROM t WHERE d >= CAST('2024-01-01' AS DATE)",
-            )],
-        },
+        "literal-unsupported" => own_words(
+            f,
+            "This literal will not run on this engine",
+            "Use the engine's own spelling",
+        ),
 
-        "syntax-unsupported" => Parts {
-            title: "This syntax will not run on this engine".into(),
-            what: "The query uses syntax from another engine, which this one does not accept."
-                .into(),
-            why: "Engines share most of SQL and differ at the edges: LIMIT or TOP, RETURNING or \
-                  OUTPUT, LATERAL or CROSS APPLY, double quotes or backticks around a name. The \
-                  engine selected here does not accept this form, so the query fails outright."
-                .into(),
-            remedies: vec![remedy(
-                "Use the engine's own form",
-                "The suggestion names it.",
-                "Rewrite the construct in the form the engine documents.",
-                "The query runs, with the same result.",
-                "SELECT TOP (10) id FROM t ORDER BY id",
-            )],
-        },
+        "syntax-unsupported" => own_words(
+            f,
+            "This will not run on this engine",
+            "Use the engine's own form",
+        ),
 
         "qualify-unsupported" => Parts {
             title: "QUALIFY will not run on this engine".into(),
@@ -2388,5 +2367,32 @@ pub(crate) fn parse_error_parts(f: &Finding) -> Parts {
                 }]
             })
             .unwrap_or_default(),
+    }
+}
+
+/// The engine-support findings (TL1, VA1, VA2) cover many forms under one rule id, so the finding's
+/// own message, reasoning and suggestion name the form and its replacement. A fixed text here
+/// would show `SELECT TOP` for a function MySQL lacks.
+fn own_words(f: &Finding, title: &str, remedy_title: &str) -> Parts {
+    let how = f.suggestion.as_deref().map_or_else(String::new, |s| {
+        let mut c = s.chars();
+        c.next()
+            .map(|h| h.to_uppercase().chain(c).collect())
+            .unwrap_or_default()
+    });
+    Parts {
+        title: title.into(),
+        what: f.message.clone(),
+        why: f.reasoning.clone().unwrap_or_default(),
+        remedies: vec![Remedy {
+            example: None,
+            ..remedy(
+                remedy_title,
+                "The form this engine documents.",
+                &how,
+                "The query runs.",
+                "",
+            )
+        }],
     }
 }
