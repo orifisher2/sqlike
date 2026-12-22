@@ -60,6 +60,10 @@ const AND_PREC: u8 = 20;
 const OR_PREC: u8 = 10;
 
 impl Dialect for PostgreSqlDialect {
+    fn is_table_alias(&self, kw: &Keyword, _parser: &mut Parser) -> bool {
+        super::is_join_kind_alias(kw) || !super::keywords::RESERVED_FOR_TABLE_ALIAS.contains(kw)
+    }
+
     // RC6: FETCH FIRST n PERCENT is an Oracle-family extension none of the six we ship accept.
     fn supports_fetch_first_percent(&self) -> bool {
         false

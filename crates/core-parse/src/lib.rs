@@ -13,6 +13,7 @@ pub mod enrich;
 /// deserialize; the engine that computes it stays server-only in `varq-equalizer`.
 pub mod equivalence;
 pub mod float_witness;
+pub mod functions;
 pub mod model;
 pub mod order_case;
 pub mod parser;

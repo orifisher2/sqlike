@@ -34,6 +34,10 @@ use alloc::{vec, vec::Vec};
 pub struct MsSqlDialect {}
 
 impl Dialect for MsSqlDialect {
+    fn is_table_alias(&self, kw: &Keyword, _parser: &mut Parser) -> bool {
+        super::is_join_kind_alias(kw) || !super::keywords::RESERVED_FOR_TABLE_ALIAS.contains(kw)
+    }
+
     // RC6: FETCH FIRST n PERCENT is an Oracle-family extension none of the six we ship accept.
     fn supports_fetch_first_percent(&self) -> bool {
         false

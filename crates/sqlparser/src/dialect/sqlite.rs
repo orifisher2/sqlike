@@ -36,6 +36,10 @@ use crate::parser::{Parser, ParserError};
 pub struct SQLiteDialect {}
 
 impl Dialect for SQLiteDialect {
+    fn is_table_alias(&self, kw: &Keyword, _parser: &mut Parser) -> bool {
+        super::is_join_kind_alias(kw) || !super::keywords::RESERVED_FOR_TABLE_ALIAS.contains(kw)
+    }
+
     // RC7: the ANSI OFFSET/FETCH clause; this engine has neither (uses LIMIT). MariaDB shares
     // this dialect and does have FETCH, so this is a bounded coverage loss there.
     fn supports_fetch_clause(&self) -> bool {

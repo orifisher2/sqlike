@@ -1,0 +1,3276 @@
+__between	duckdb
+__cast	duckdb
+__internal_barrier	duckdb
+__internal_compress_geometry_point	duckdb
+__internal_compress_integral_ubigint	duckdb
+__internal_compress_integral_uinteger	duckdb
+__internal_compress_integral_usmallint	duckdb
+__internal_compress_integral_utinyint	duckdb
+__internal_compress_string_hugeint	duckdb
+__internal_compress_string_ubigint	duckdb
+__internal_compress_string_uhugeint	duckdb
+__internal_compress_string_uinteger	duckdb
+__internal_compress_string_usmallint	duckdb
+__internal_compress_string_utinyint	duckdb
+__internal_compressed_materialization_cast	duckdb
+__internal_decompress_geometry_point	duckdb
+__internal_decompress_integral_bigint	duckdb
+__internal_decompress_integral_hugeint	duckdb
+__internal_decompress_integral_integer	duckdb
+__internal_decompress_integral_smallint	duckdb
+__internal_decompress_integral_ubigint	duckdb
+__internal_decompress_integral_uhugeint	duckdb
+__internal_decompress_integral_uinteger	duckdb
+__internal_decompress_integral_usmallint	duckdb
+__internal_decompress_string	duckdb
+__internal_tablefilter_bloom_filter	duckdb
+__internal_tablefilter_dynamic	duckdb
+__internal_tablefilter_optional	duckdb
+__internal_tablefilter_prefix_range	duckdb
+__internal_tablefilter_selectivity_optional	duckdb
+_pg_char_max_length	postgres
+_pg_char_octet_length	postgres
+_pg_datetime_precision	postgres
+_pg_expandarray	postgres
+_pg_index_position	postgres
+_pg_interval_type	postgres
+_pg_numeric_precision	postgres
+_pg_numeric_precision_radix	postgres
+_pg_numeric_scale	postgres
+_pg_truetypid	postgres
+_pg_truetypmod	postgres
+abbrev	postgres
+abs	postgres mysql mariadb sqlite mssql duckdb
+aclcontains	postgres
+acldefault	postgres
+aclexplode	postgres
+aclinsert	postgres
+aclitemeq	postgres
+aclitemin	postgres
+aclitemout	postgres
+aclremove	postgres
+acos	postgres mysql mariadb mssql duckdb
+acosd	postgres
+acosh	postgres duckdb
+add	mysql mariadb sqlite mssql duckdb
+addtime	mysql mariadb
+age	postgres duckdb
+aggregate	mysql duckdb
+ago	duckdb
+alias	duckdb
+amvalidate	postgres
+any_in	postgres
+any_out	postgres
+any_value	postgres mysql duckdb
+any_value_transfn	postgres
+anyarray_in	postgres
+anyarray_out	postgres
+anyarray_recv	postgres
+anyarray_send	postgres
+anycompatible_in	postgres
+anycompatible_out	postgres
+anycompatiblearray_in	postgres
+anycompatiblearray_out	postgres
+anycompatiblearray_recv	postgres
+anycompatiblearray_send	postgres
+anycompatiblemultirange_in	postgres
+anycompatiblemultirange_out	postgres
+anycompatiblenonarray_in	postgres
+anycompatiblenonarray_out	postgres
+anycompatiblerange_in	postgres
+anycompatiblerange_out	postgres
+anyelement_in	postgres
+anyelement_out	postgres
+anyenum_in	postgres
+anyenum_out	postgres
+anymultirange_in	postgres
+anymultirange_out	postgres
+anynonarray_in	postgres
+anynonarray_out	postgres
+anyrange_in	postgres
+anyrange_out	postgres
+anytextcat	postgres
+apply	duckdb
+approx_count_distinct	mssql duckdb
+approx_quantile	duckdb
+approx_top_k	duckdb
+arbitrary	duckdb
+area	postgres mariadb
+areajoinsel	postgres
+areasel	postgres
+arg_max	duckdb
+arg_max_null	duckdb
+arg_max_nulls_last	duckdb
+arg_min	duckdb
+arg_min_null	duckdb
+arg_min_nulls_last	duckdb
+argmax	duckdb
+argmin	duckdb
+array_agg	postgres duckdb
+array_agg_array_combine	postgres
+array_agg_array_deserialize	postgres
+array_agg_array_finalfn	postgres
+array_agg_array_serialize	postgres
+array_agg_array_transfn	postgres
+array_agg_combine	postgres
+array_agg_deserialize	postgres
+array_agg_finalfn	postgres
+array_agg_serialize	postgres
+array_agg_transfn	postgres
+array_aggr	duckdb
+array_aggregate	duckdb
+array_append	postgres duckdb
+array_apply	duckdb
+array_cat	postgres duckdb
+array_concat	duckdb
+array_contains	duckdb
+array_cosine_distance	duckdb
+array_cosine_similarity	duckdb
+array_cross_product	duckdb
+array_dims	postgres
+array_distance	duckdb
+array_distinct	duckdb
+array_dot_product	duckdb
+array_eq	postgres
+array_extract	duckdb
+array_fill	postgres
+array_filter	duckdb
+array_ge	postgres
+array_grade_up	duckdb
+array_gt	postgres
+array_has	duckdb
+array_has_all	duckdb
+array_has_any	duckdb
+array_in	postgres
+array_indexof	duckdb
+array_inner_product	duckdb
+array_intersect	duckdb
+array_larger	postgres
+array_le	postgres
+array_length	postgres duckdb
+array_lower	postgres
+array_lt	postgres
+array_ndims	postgres
+array_ne	postgres
+array_negative_dot_product	duckdb
+array_negative_inner_product	duckdb
+array_out	postgres
+array_pop_back	duckdb
+array_pop_front	duckdb
+array_position	postgres duckdb
+array_positions	postgres
+array_prepend	postgres duckdb
+array_push_back	duckdb
+array_push_front	duckdb
+array_recv	postgres
+array_reduce	duckdb
+array_remove	postgres
+array_replace	postgres
+array_resize	duckdb
+array_reverse	duckdb
+array_reverse_sort	duckdb
+array_sample	postgres
+array_select	duckdb
+array_send	postgres
+array_shuffle	postgres
+array_slice	duckdb
+array_smaller	postgres
+array_sort	duckdb
+array_subscript_handler	postgres
+array_to_json	postgres duckdb
+array_to_string	postgres duckdb
+array_to_string_comma_default	duckdb
+array_to_tsvector	postgres
+array_transform	duckdb
+array_typanalyze	postgres
+array_unique	duckdb
+array_unnest_support	postgres
+array_upper	postgres
+array_value	duckdb
+array_where	duckdb
+array_zip	duckdb
+arraycontained	postgres
+arraycontains	postgres
+arraycontjoinsel	postgres
+arraycontsel	postgres
+arrayoverlap	postgres
+ascii	postgres mysql mariadb mssql duckdb
+asin	postgres mysql mariadb mssql duckdb
+asind	postgres
+asinh	postgres duckdb
+assert_true	duckdb
+atan	postgres mysql mariadb mssql duckdb
+atan2	postgres mysql mariadb duckdb
+atan2d	postgres
+atand	postgres
+atanh	postgres duckdb
+atn2	mssql
+avg	postgres mysql mariadb sqlite mssql duckdb
+bar	duckdb
+base64	duckdb
+bernoulli	postgres mysql
+big5_to_euc_tw	postgres
+big5_to_mic	postgres
+big5_to_utf8	postgres
+bin	mysql mariadb duckdb
+binary_upgrade_create_empty_extension	postgres
+binary_upgrade_set_missing_value	postgres
+binary_upgrade_set_next_array_pg_type_oid	postgres
+binary_upgrade_set_next_attribute_versions	postgres
+binary_upgrade_set_next_heap_pg_class_oid	postgres
+binary_upgrade_set_next_heap_relfilenode	postgres
+binary_upgrade_set_next_index_pg_class_oid	postgres
+binary_upgrade_set_next_index_relfilenode	postgres
+binary_upgrade_set_next_multirange_array_pg_type_oid	postgres
+binary_upgrade_set_next_multirange_pg_type_oid	postgres
+binary_upgrade_set_next_pg_authid_oid	postgres
+binary_upgrade_set_next_pg_enum_oid	postgres
+binary_upgrade_set_next_pg_tablespace_oid	postgres
+binary_upgrade_set_next_pg_type_oid	postgres
+binary_upgrade_set_next_toast_pg_class_oid	postgres
+binary_upgrade_set_next_toast_relfilenode	postgres
+binary_upgrade_set_record_init_privs	postgres
+binom	duckdb
+bit	postgres mysql mariadb duckdb
+bit_and	postgres mysql mariadb duckdb
+bit_count	postgres mysql mariadb mssql duckdb
+bit_in	postgres
+bit_length	postgres mysql mariadb duckdb
+bit_or	postgres mysql mariadb duckdb
+bit_out	postgres
+bit_position	duckdb
+bit_recv	postgres
+bit_send	postgres
+bit_xor	postgres mysql mariadb duckdb
+bitand	postgres
+bitcat	postgres
+bitcmp	postgres
+biteq	postgres
+bitge	postgres
+bitgt	postgres
+bitle	postgres
+bitlt	postgres
+bitne	postgres
+bitnot	postgres
+bitor	postgres
+bitshiftleft	postgres
+bitshiftright	postgres
+bitstring	duckdb
+bitstring_agg	duckdb
+bitstring_byte_comparable	duckdb
+bittypmodin	postgres
+bittypmodout	postgres
+bitxor	postgres
+bm25	sqlite
+bool	postgres mysql mariadb
+bool_accum	postgres
+bool_accum_inv	postgres
+bool_alltrue	postgres
+bool_and	postgres duckdb
+bool_anytrue	postgres
+bool_or	postgres duckdb
+booland_statefunc	postgres
+booleq	postgres
+boolge	postgres
+boolgt	postgres
+boolin	postgres
+boolle	postgres
+boollt	postgres
+boolne	postgres
+boolor_statefunc	postgres
+boolout	postgres
+boolrecv	postgres
+boolsend	postgres
+bound_box	postgres
+box	postgres
+box_above	postgres
+box_above_eq	postgres
+box_add	postgres
+box_below	postgres
+box_below_eq	postgres
+box_center	postgres
+box_contain	postgres
+box_contain_pt	postgres
+box_contained	postgres
+box_distance	postgres
+box_div	postgres
+box_eq	postgres
+box_ge	postgres
+box_gt	postgres
+box_in	postgres
+box_intersect	postgres
+box_le	postgres
+box_left	postgres
+box_lt	postgres
+box_mul	postgres
+box_out	postgres
+box_overabove	postgres
+box_overbelow	postgres
+box_overlap	postgres
+box_overleft	postgres
+box_overright	postgres
+box_recv	postgres
+box_right	postgres
+box_same	postgres
+box_send	postgres
+box_sub	postgres
+bpchar	postgres
+bpchar_larger	postgres
+bpchar_pattern_ge	postgres
+bpchar_pattern_gt	postgres
+bpchar_pattern_le	postgres
+bpchar_pattern_lt	postgres
+bpchar_smaller	postgres
+bpchar_sortsupport	postgres
+bpcharcmp	postgres
+bpchareq	postgres
+bpcharge	postgres
+bpchargt	postgres
+bpchariclike	postgres
+bpcharicnlike	postgres
+bpcharicregexeq	postgres
+bpcharicregexne	postgres
+bpcharin	postgres
+bpcharle	postgres
+bpcharlike	postgres
+bpcharlt	postgres
+bpcharne	postgres
+bpcharnlike	postgres
+bpcharout	postgres
+bpcharrecv	postgres
+bpcharregexeq	postgres
+bpcharregexne	postgres
+bpcharsend	postgres
+bpchartypmodin	postgres
+bpchartypmodout	postgres
+brin_bloom_add_value	postgres
+brin_bloom_consistent	postgres
+brin_bloom_opcinfo	postgres
+brin_bloom_options	postgres
+brin_bloom_summary_in	postgres
+brin_bloom_summary_out	postgres
+brin_bloom_summary_recv	postgres
+brin_bloom_summary_send	postgres
+brin_bloom_union	postgres
+brin_desummarize_range	postgres
+brin_inclusion_add_value	postgres
+brin_inclusion_consistent	postgres
+brin_inclusion_opcinfo	postgres
+brin_inclusion_union	postgres
+brin_minmax_add_value	postgres
+brin_minmax_consistent	postgres
+brin_minmax_multi_add_value	postgres
+brin_minmax_multi_consistent	postgres
+brin_minmax_multi_distance_date	postgres
+brin_minmax_multi_distance_float4	postgres
+brin_minmax_multi_distance_float8	postgres
+brin_minmax_multi_distance_inet	postgres
+brin_minmax_multi_distance_int2	postgres
+brin_minmax_multi_distance_int4	postgres
+brin_minmax_multi_distance_int8	postgres
+brin_minmax_multi_distance_interval	postgres
+brin_minmax_multi_distance_macaddr	postgres
+brin_minmax_multi_distance_macaddr8	postgres
+brin_minmax_multi_distance_numeric	postgres
+brin_minmax_multi_distance_pg_lsn	postgres
+brin_minmax_multi_distance_tid	postgres
+brin_minmax_multi_distance_time	postgres
+brin_minmax_multi_distance_timestamp	postgres
+brin_minmax_multi_distance_timetz	postgres
+brin_minmax_multi_distance_uuid	postgres
+brin_minmax_multi_opcinfo	postgres
+brin_minmax_multi_options	postgres
+brin_minmax_multi_summary_in	postgres
+brin_minmax_multi_summary_out	postgres
+brin_minmax_multi_summary_recv	postgres
+brin_minmax_multi_summary_send	postgres
+brin_minmax_multi_union	postgres
+brin_minmax_opcinfo	postgres
+brin_minmax_union	postgres
+brin_summarize_new_values	postgres
+brin_summarize_range	postgres
+brinhandler	postgres
+broadcast	postgres duckdb
+btarraycmp	postgres
+btboolcmp	postgres
+btbpchar_pattern_cmp	postgres
+btbpchar_pattern_sortsupport	postgres
+btcharcmp	postgres
+btequalimage	postgres
+btfloat48cmp	postgres
+btfloat4cmp	postgres
+btfloat4sortsupport	postgres
+btfloat84cmp	postgres
+btfloat8cmp	postgres
+btfloat8sortsupport	postgres
+bthandler	postgres
+btint24cmp	postgres
+btint28cmp	postgres
+btint2cmp	postgres
+btint2sortsupport	postgres
+btint42cmp	postgres
+btint48cmp	postgres
+btint4cmp	postgres
+btint4sortsupport	postgres
+btint82cmp	postgres
+btint84cmp	postgres
+btint8cmp	postgres
+btint8sortsupport	postgres
+btnamecmp	postgres
+btnamesortsupport	postgres
+btnametextcmp	postgres
+btoidcmp	postgres
+btoidsortsupport	postgres
+btoidvectorcmp	postgres
+btrecordcmp	postgres
+btrecordimagecmp	postgres
+btrim	postgres
+bttext_pattern_cmp	postgres
+bttext_pattern_sortsupport	postgres
+bttextcmp	postgres
+bttextnamecmp	postgres
+bttextsortsupport	postgres
+bttidcmp	postgres
+btvarstrequalimage	postgres
+bytea_sortsupport	postgres
+bytea_string_agg_finalfn	postgres
+bytea_string_agg_transfn	postgres
+byteacat	postgres
+byteacmp	postgres
+byteaeq	postgres
+byteage	postgres
+byteagt	postgres
+byteain	postgres
+byteale	postgres
+bytealike	postgres
+bytealt	postgres
+byteane	postgres
+byteanlike	postgres
+byteaout	postgres
+bytearecv	postgres
+byteasend	postgres
+can_cast_implicitly	duckdb
+cardinality	postgres duckdb
+cash_cmp	postgres
+cash_div_cash	postgres
+cash_div_flt4	postgres
+cash_div_flt8	postgres
+cash_div_int2	postgres
+cash_div_int4	postgres
+cash_div_int8	postgres
+cash_eq	postgres
+cash_ge	postgres
+cash_gt	postgres
+cash_in	postgres
+cash_le	postgres
+cash_lt	postgres
+cash_mi	postgres
+cash_mul_flt4	postgres
+cash_mul_flt8	postgres
+cash_mul_int2	postgres
+cash_mul_int4	postgres
+cash_mul_int8	postgres
+cash_ne	postgres
+cash_out	postgres
+cash_pl	postgres
+cash_recv	postgres
+cash_send	postgres
+cash_words	postgres
+cashlarger	postgres
+cashsmaller	postgres
+cast_to_type	duckdb
+cbrt	postgres duckdb
+ceil	postgres mysql mariadb duckdb
+ceiling	postgres mysql mariadb mssql duckdb
+center	postgres
+century	duckdb
+changes	sqlite
+char	postgres mysql mariadb sqlite mssql duckdb
+char_length	postgres mysql mariadb duckdb
+character_length	postgres mysql mariadb duckdb
+chareq	postgres
+charge	postgres
+chargt	postgres
+charin	postgres
+charindex	mssql
+charle	postgres
+charlt	postgres
+charne	postgres
+charout	postgres
+charrecv	postgres
+charsend	postgres
+choose	mssql
+chr	postgres mariadb duckdb
+cideq	postgres
+cidin	postgres
+cidout	postgres
+cidr	postgres
+cidr_in	postgres
+cidr_out	postgres
+cidr_recv	postgres
+cidr_send	postgres
+cidrecv	postgres
+cidsend	postgres
+circle	postgres
+circle_above	postgres
+circle_add_pt	postgres
+circle_below	postgres
+circle_center	postgres
+circle_contain	postgres
+circle_contain_pt	postgres
+circle_contained	postgres
+circle_distance	postgres
+circle_div_pt	postgres
+circle_eq	postgres
+circle_ge	postgres
+circle_gt	postgres
+circle_in	postgres
+circle_le	postgres
+circle_left	postgres
+circle_lt	postgres
+circle_mul_pt	postgres
+circle_ne	postgres
+circle_out	postgres
+circle_overabove	postgres
+circle_overbelow	postgres
+circle_overlap	postgres
+circle_overleft	postgres
+circle_overright	postgres
+circle_recv	postgres
+circle_right	postgres
+circle_same	postgres
+circle_send	postgres
+circle_sub_pt	postgres
+clock_timestamp	postgres
+close_ls	postgres
+close_lseg	postgres
+close_pb	postgres
+close_pl	postgres
+close_ps	postgres
+close_sb	postgres
+coalesce	postgres mysql mariadb sqlite mssql duckdb
+col_description	postgres duckdb
+combine	duckdb
+combine_aggr	duckdb
+concat	postgres mysql mariadb sqlite mssql duckdb
+concat_ws	postgres mysql mariadb sqlite mssql duckdb
+constant_or_null	duckdb
+contains	mysql mariadb mssql duckdb
+contjoinsel	postgres
+contsel	postgres
+conv	mysql mariadb
+convert	postgres mysql mariadb mssql
+convert_from	postgres
+convert_to	postgres
+convert_tz	mysql mariadb
+corr	postgres duckdb
+cos	postgres mysql mariadb mssql duckdb
+cosd	postgres
+cosh	postgres duckdb
+cot	postgres mysql mariadb mssql duckdb
+cotd	postgres
+count	postgres mysql mariadb sqlite mssql duckdb
+count_if	duckdb
+count_star	duckdb
+countif	duckdb
+covar_pop	postgres duckdb
+covar_samp	postgres duckdb
+create_sort_key	duckdb
+cstring_in	postgres
+cstring_out	postgres
+cstring_recv	postgres
+cstring_send	postgres
+cume_dist	postgres mysql mariadb sqlite mssql duckdb
+cume_dist_final	postgres
+current_catalog	postgres duckdb
+current_connection_id	duckdb
+current_database	postgres duckdb
+current_date	postgres mysql mariadb sqlite mssql duckdb
+current_query	postgres duckdb
+current_query_id	duckdb
+current_role	postgres mysql mariadb duckdb
+current_schema	postgres duckdb
+current_schemas	postgres duckdb
+current_setting	postgres duckdb
+current_time	postgres mysql mariadb sqlite mssql duckdb
+current_timestamp	postgres mysql mariadb sqlite mssql duckdb
+current_transaction_id	mssql duckdb
+current_user	postgres mysql mariadb mssql duckdb
+currtid2	postgres
+currval	postgres duckdb
+cursor_to_xml	postgres
+cursor_to_xmlschema	postgres
+damerau_levenshtein	duckdb
+database_to_xml	postgres
+database_to_xml_and_xmlschema	postgres
+database_to_xmlschema	postgres
+datalength	mssql
+date	postgres mysql mariadb sqlite duckdb
+date_add	postgres mysql mariadb duckdb
+date_bin	postgres
+date_cmp	postgres
+date_cmp_timestamp	postgres
+date_cmp_timestamptz	postgres
+date_diff	duckdb
+date_eq	postgres
+date_eq_timestamp	postgres
+date_eq_timestamptz	postgres
+date_format	mysql mariadb
+date_ge	postgres
+date_ge_timestamp	postgres
+date_ge_timestamptz	postgres
+date_gt	postgres
+date_gt_timestamp	postgres
+date_gt_timestamptz	postgres
+date_in	postgres
+date_larger	postgres
+date_le	postgres
+date_le_timestamp	postgres
+date_le_timestamptz	postgres
+date_lt	postgres
+date_lt_timestamp	postgres
+date_lt_timestamptz	postgres
+date_mi	postgres
+date_mi_interval	postgres
+date_mii	postgres
+date_ne	postgres
+date_ne_timestamp	postgres
+date_ne_timestamptz	postgres
+date_out	postgres
+date_part	postgres duckdb
+date_pl_interval	postgres
+date_pli	postgres
+date_recv	postgres
+date_send	postgres
+date_smaller	postgres
+date_sortsupport	postgres
+date_sub	mysql mariadb duckdb
+date_subtract	postgres
+date_trunc	postgres duckdb
+dateadd	mssql
+datediff	mysql mariadb mssql duckdb
+datefromparts	mssql
+datemultirange	postgres
+datename	mssql
+datepart	mssql duckdb
+daterange	postgres
+daterange_canonical	postgres
+daterange_subdiff	postgres
+datesub	duckdb
+datetime	mysql mariadb sqlite
+datetime_pl	postgres
+datetimetz_pl	postgres
+datetrunc	mssql duckdb
+day	mysql mariadb mssql duckdb
+dayname	mysql mariadb duckdb
+dayofmonth	mysql mariadb duckdb
+dayofweek	mysql mariadb duckdb
+dayofyear	mysql mariadb duckdb
+days_in_month	duckdb
+dcbrt	postgres
+decade	duckdb
+decimal_average	duckdb
+decimal_division	duckdb
+decode	postgres mariadb duckdb
+degrees	postgres mysql mariadb mssql duckdb
+dense_rank	postgres mysql mariadb sqlite mssql duckdb
+dense_rank_final	postgres
+dexp	postgres
+diagonal	postgres
+diameter	postgres
+dispell_init	postgres
+dispell_lexize	postgres
+dist_bp	postgres
+dist_bs	postgres
+dist_cpoint	postgres
+dist_cpoly	postgres
+dist_lp	postgres
+dist_ls	postgres
+dist_pathp	postgres
+dist_pb	postgres
+dist_pc	postgres
+dist_pl	postgres
+dist_polyc	postgres
+dist_polyp	postgres
+dist_ppath	postgres
+dist_ppoly	postgres
+dist_ps	postgres
+dist_sb	postgres
+dist_sl	postgres
+dist_sp	postgres
+div	postgres mysql mariadb
+divide	duckdb
+dlog1	postgres
+dlog10	postgres
+domain_in	postgres
+domain_recv	postgres
+dpow	postgres
+dround	postgres
+dsimple_init	postgres
+dsimple_lexize	postgres
+dsnowball_init	postgres
+dsnowball_lexize	postgres
+dsqrt	postgres
+dsynonym_init	postgres
+dsynonym_lexize	postgres
+dtrunc	postgres
+editdist3	duckdb
+elem_contained_by_multirange	postgres
+elem_contained_by_range	postgres
+element_at	duckdb
+elt	mysql mariadb
+encode	postgres mariadb duckdb
+ends_with	duckdb
+entropy	duckdb
+enum_cmp	postgres
+enum_code	duckdb
+enum_eq	postgres
+enum_first	postgres duckdb
+enum_ge	postgres
+enum_gt	postgres
+enum_in	postgres
+enum_larger	postgres
+enum_last	postgres duckdb
+enum_le	postgres
+enum_lt	postgres
+enum_ne	postgres
+enum_out	postgres
+enum_range	postgres duckdb
+enum_range_boundary	duckdb
+enum_recv	postgres
+enum_send	postgres
+enum_smaller	postgres
+eomonth	mssql
+epoch	duckdb
+epoch_ms	duckdb
+epoch_ns	duckdb
+epoch_us	duckdb
+eqjoinsel	postgres
+eqsel	postgres
+equi_width_bins	duckdb
+era	duckdb
+erf	postgres
+erfc	postgres
+error	mysql duckdb
+euc_cn_to_mic	postgres
+euc_cn_to_utf8	postgres
+euc_jis_2004_to_shift_jis_2004	postgres
+euc_jis_2004_to_utf8	postgres
+euc_jp_to_mic	postgres
+euc_jp_to_sjis	postgres
+euc_jp_to_utf8	postgres
+euc_kr_to_mic	postgres
+euc_kr_to_utf8	postgres
+euc_tw_to_big5	postgres
+euc_tw_to_mic	postgres
+euc_tw_to_utf8	postgres
+even	duckdb
+event_trigger_in	postgres
+event_trigger_out	postgres
+every	postgres mysql
+exp	postgres mysql mariadb mssql duckdb
+extract	postgres mysql mariadb duckdb
+factorial	postgres duckdb
+family	postgres duckdb
+favg	duckdb
+fdiv	duckdb
+fdw_handler_in	postgres
+fdw_handler_out	postgres
+field	mysql mariadb
+filter	mysql duckdb
+finalize	duckdb
+find_in_set	mysql mariadb
+first	mysql duckdb
+first_value	postgres mysql mariadb sqlite mssql duckdb
+flatten	duckdb
+float4	postgres mysql mariadb
+float48div	postgres
+float48eq	postgres
+float48ge	postgres
+float48gt	postgres
+float48le	postgres
+float48lt	postgres
+float48mi	postgres
+float48mul	postgres
+float48ne	postgres
+float48pl	postgres
+float4_accum	postgres
+float4abs	postgres
+float4div	postgres
+float4eq	postgres
+float4ge	postgres
+float4gt	postgres
+float4in	postgres
+float4larger	postgres
+float4le	postgres
+float4lt	postgres
+float4mi	postgres
+float4mul	postgres
+float4ne	postgres
+float4out	postgres
+float4pl	postgres
+float4recv	postgres
+float4send	postgres
+float4smaller	postgres
+float4um	postgres
+float4up	postgres
+float8	postgres mysql mariadb
+float84div	postgres
+float84eq	postgres
+float84ge	postgres
+float84gt	postgres
+float84le	postgres
+float84lt	postgres
+float84mi	postgres
+float84mul	postgres
+float84ne	postgres
+float84pl	postgres
+float8_accum	postgres
+float8_avg	postgres
+float8_combine	postgres
+float8_corr	postgres
+float8_covar_pop	postgres
+float8_covar_samp	postgres
+float8_regr_accum	postgres
+float8_regr_avgx	postgres
+float8_regr_avgy	postgres
+float8_regr_combine	postgres
+float8_regr_intercept	postgres
+float8_regr_r2	postgres
+float8_regr_slope	postgres
+float8_regr_sxx	postgres
+float8_regr_sxy	postgres
+float8_regr_syy	postgres
+float8_stddev_pop	postgres
+float8_stddev_samp	postgres
+float8_var_pop	postgres
+float8_var_samp	postgres
+float8abs	postgres
+float8div	postgres
+float8eq	postgres
+float8ge	postgres
+float8gt	postgres
+float8in	postgres
+float8larger	postgres
+float8le	postgres
+float8lt	postgres
+float8mi	postgres
+float8mul	postgres
+float8ne	postgres
+float8out	postgres
+float8pl	postgres
+float8recv	postgres
+float8send	postgres
+float8smaller	postgres
+float8um	postgres
+float8up	postgres
+floor	postgres mysql mariadb mssql duckdb
+flt4_mul_cash	postgres
+flt8_mul_cash	postgres
+fmgr_c_validator	postgres
+fmgr_internal_validator	postgres
+fmgr_sql_validator	postgres
+fmod	duckdb
+format	postgres mysql mariadb sqlite mssql duckdb
+format_bytes	mysql duckdb
+format_pg_type	duckdb
+format_type	postgres duckdb
+formatreadabledecimalsize	duckdb
+formatreadablesize	duckdb
+from_base64	mysql mariadb duckdb
+from_binary	duckdb
+from_days	mysql mariadb
+from_hex	duckdb
+from_unixtime	mysql mariadb
+fsum	duckdb
+fts3_tokenizer	sqlite
+fts5	sqlite
+fts5_source_id	sqlite
+gamma	duckdb
+gb18030_to_utf8	postgres
+gbk_to_utf8	postgres
+gcd	postgres duckdb
+gen_random_uuid	postgres duckdb
+generate_series	postgres duckdb
+generate_series_int4_support	postgres
+generate_series_int8_support	postgres
+generate_subscripts	postgres duckdb
+geomean	duckdb
+geometric_mean	duckdb
+get_bit	postgres mssql duckdb
+get_block_size	duckdb
+get_byte	postgres
+get_current_timestamp	duckdb
+get_current_ts_config	postgres
+get_type	duckdb
+getdatabaseencoding	postgres
+getdate	mssql
+getpgusername	postgres
+getutcdate	mssql
+getvariable	duckdb
+gin_clean_pending_list	postgres
+gin_cmp_prefix	postgres
+gin_cmp_tslexeme	postgres
+gin_compare_jsonb	postgres
+gin_consistent_jsonb	postgres
+gin_consistent_jsonb_path	postgres
+gin_extract_jsonb	postgres
+gin_extract_jsonb_path	postgres
+gin_extract_jsonb_query	postgres
+gin_extract_jsonb_query_path	postgres
+gin_extract_tsquery	postgres
+gin_extract_tsvector	postgres
+gin_triconsistent_jsonb	postgres
+gin_triconsistent_jsonb_path	postgres
+gin_tsquery_consistent	postgres
+gin_tsquery_triconsistent	postgres
+ginarrayconsistent	postgres
+ginarrayextract	postgres
+ginarraytriconsistent	postgres
+ginhandler	postgres
+ginqueryarrayextract	postgres
+gist_box_consistent	postgres
+gist_box_distance	postgres
+gist_box_penalty	postgres
+gist_box_picksplit	postgres
+gist_box_same	postgres
+gist_box_union	postgres
+gist_circle_compress	postgres
+gist_circle_consistent	postgres
+gist_circle_distance	postgres
+gist_point_compress	postgres
+gist_point_consistent	postgres
+gist_point_distance	postgres
+gist_point_fetch	postgres
+gist_point_sortsupport	postgres
+gist_poly_compress	postgres
+gist_poly_consistent	postgres
+gist_poly_distance	postgres
+gisthandler	postgres
+glob	sqlite duckdb
+grade_up	duckdb
+greatest	postgres mysql mariadb mssql duckdb
+greatest_common_divisor	duckdb
+group_concat	mysql mariadb sqlite duckdb
+grouping	postgres mysql mssql duckdb
+gtsquery_compress	postgres
+gtsquery_consistent	postgres
+gtsquery_penalty	postgres
+gtsquery_picksplit	postgres
+gtsquery_same	postgres
+gtsquery_union	postgres
+gtsvector_compress	postgres
+gtsvector_consistent	postgres
+gtsvector_decompress	postgres
+gtsvector_options	postgres
+gtsvector_penalty	postgres
+gtsvector_picksplit	postgres
+gtsvector_same	postgres
+gtsvector_union	postgres
+gtsvectorin	postgres
+gtsvectorout	postgres
+hamming	duckdb
+has_any_column_privilege	postgres duckdb
+has_column_privilege	postgres duckdb
+has_database_privilege	postgres duckdb
+has_foreign_data_wrapper_privilege	postgres duckdb
+has_function_privilege	postgres duckdb
+has_language_privilege	postgres duckdb
+has_parameter_privilege	postgres
+has_schema_privilege	postgres duckdb
+has_sequence_privilege	postgres duckdb
+has_server_privilege	postgres duckdb
+has_table_privilege	postgres duckdb
+has_tablespace_privilege	postgres duckdb
+has_type_privilege	postgres
+hash	mysql duckdb
+hash_aclitem	postgres
+hash_aclitem_extended	postgres
+hash_array	postgres
+hash_array_extended	postgres
+hash_multirange	postgres
+hash_multirange_extended	postgres
+hash_numeric	postgres
+hash_numeric_extended	postgres
+hash_range	postgres
+hash_range_extended	postgres
+hash_record	postgres
+hash_record_extended	postgres
+hashbpchar	postgres
+hashbpcharextended	postgres
+hashbytes	mssql
+hashchar	postgres
+hashcharextended	postgres
+hashenum	postgres
+hashenumextended	postgres
+hashfloat4	postgres
+hashfloat4extended	postgres
+hashfloat8	postgres
+hashfloat8extended	postgres
+hashhandler	postgres
+hashinet	postgres
+hashinetextended	postgres
+hashint2	postgres
+hashint2extended	postgres
+hashint4	postgres
+hashint4extended	postgres
+hashint8	postgres
+hashint8extended	postgres
+hashmacaddr	postgres
+hashmacaddr8	postgres
+hashmacaddr8extended	postgres
+hashmacaddrextended	postgres
+hashname	postgres
+hashnameextended	postgres
+hashoid	postgres
+hashoidextended	postgres
+hashoidvector	postgres
+hashoidvectorextended	postgres
+hashtext	postgres
+hashtextextended	postgres
+hashtid	postgres
+hashtidextended	postgres
+hashvarlena	postgres
+hashvarlenaextended	postgres
+heap_tableam_handler	postgres
+height	postgres
+hex	mysql mariadb sqlite duckdb
+highlight	sqlite
+histogram	mysql duckdb
+histogram_exact	duckdb
+hive_partition_component	duckdb
+host	postgres mysql mariadb duckdb
+hostmask	postgres
+hour	mysql mariadb duckdb
+iclikejoinsel	postgres
+iclikesel	postgres
+icnlikejoinsel	postgres
+icnlikesel	postgres
+icregexeqjoinsel	postgres
+icregexeqsel	postgres
+icregexnejoinsel	postgres
+icregexnesel	postgres
+if	mysql mariadb mssql duckdb
+ifnull	mysql mariadb sqlite duckdb
+iif	sqlite mssql
+ilike_escape	duckdb
+in_range	postgres
+in_search_path	duckdb
+index_am_handler_in	postgres
+index_am_handler_out	postgres
+index_key	duckdb
+inet_aton	mysql mariadb
+inet_client_addr	postgres duckdb
+inet_client_port	postgres duckdb
+inet_gist_compress	postgres
+inet_gist_consistent	postgres
+inet_gist_fetch	postgres
+inet_gist_penalty	postgres
+inet_gist_picksplit	postgres
+inet_gist_same	postgres
+inet_gist_union	postgres
+inet_in	postgres
+inet_merge	postgres
+inet_ntoa	mysql mariadb
+inet_out	postgres
+inet_recv	postgres
+inet_same_family	postgres
+inet_send	postgres
+inet_server_addr	postgres duckdb
+inet_server_port	postgres duckdb
+inet_spg_choose	postgres
+inet_spg_config	postgres
+inet_spg_inner_consistent	postgres
+inet_spg_leaf_consistent	postgres
+inet_spg_picksplit	postgres
+inetand	postgres
+inetmi	postgres
+inetmi_int8	postgres
+inetnot	postgres
+inetor	postgres
+inetpl	postgres
+initcap	postgres
+instr	mysql mariadb sqlite duckdb
+int2	postgres mysql mariadb
+int24div	postgres
+int24eq	postgres
+int24ge	postgres
+int24gt	postgres
+int24le	postgres
+int24lt	postgres
+int24mi	postgres
+int24mul	postgres
+int24ne	postgres
+int24pl	postgres
+int28div	postgres
+int28eq	postgres
+int28ge	postgres
+int28gt	postgres
+int28le	postgres
+int28lt	postgres
+int28mi	postgres
+int28mul	postgres
+int28ne	postgres
+int28pl	postgres
+int2_accum	postgres
+int2_accum_inv	postgres
+int2_avg_accum	postgres
+int2_avg_accum_inv	postgres
+int2_mul_cash	postgres
+int2_sum	postgres
+int2abs	postgres
+int2and	postgres
+int2div	postgres
+int2eq	postgres
+int2ge	postgres
+int2gt	postgres
+int2in	postgres
+int2int4_sum	postgres
+int2larger	postgres
+int2le	postgres
+int2lt	postgres
+int2mi	postgres
+int2mod	postgres
+int2mul	postgres
+int2ne	postgres
+int2not	postgres
+int2or	postgres
+int2out	postgres
+int2pl	postgres
+int2recv	postgres
+int2send	postgres
+int2shl	postgres
+int2shr	postgres
+int2smaller	postgres
+int2um	postgres
+int2up	postgres
+int2vectorin	postgres
+int2vectorout	postgres
+int2vectorrecv	postgres
+int2vectorsend	postgres
+int2xor	postgres
+int4	postgres mysql mariadb
+int42div	postgres
+int42eq	postgres
+int42ge	postgres
+int42gt	postgres
+int42le	postgres
+int42lt	postgres
+int42mi	postgres
+int42mul	postgres
+int42ne	postgres
+int42pl	postgres
+int48div	postgres
+int48eq	postgres
+int48ge	postgres
+int48gt	postgres
+int48le	postgres
+int48lt	postgres
+int48mi	postgres
+int48mul	postgres
+int48ne	postgres
+int48pl	postgres
+int4_accum	postgres
+int4_accum_inv	postgres
+int4_avg_accum	postgres
+int4_avg_accum_inv	postgres
+int4_avg_combine	postgres
+int4_mul_cash	postgres
+int4_sum	postgres
+int4abs	postgres
+int4and	postgres
+int4div	postgres
+int4eq	postgres
+int4ge	postgres
+int4gt	postgres
+int4in	postgres
+int4inc	postgres
+int4larger	postgres
+int4le	postgres
+int4lt	postgres
+int4mi	postgres
+int4mod	postgres
+int4mul	postgres
+int4multirange	postgres
+int4ne	postgres
+int4not	postgres
+int4or	postgres
+int4out	postgres
+int4pl	postgres
+int4range	postgres
+int4range_canonical	postgres
+int4range_subdiff	postgres
+int4recv	postgres
+int4send	postgres
+int4shl	postgres
+int4shr	postgres
+int4smaller	postgres
+int4um	postgres
+int4up	postgres
+int4xor	postgres
+int8	postgres mysql mariadb
+int82div	postgres
+int82eq	postgres
+int82ge	postgres
+int82gt	postgres
+int82le	postgres
+int82lt	postgres
+int82mi	postgres
+int82mul	postgres
+int82ne	postgres
+int82pl	postgres
+int84div	postgres
+int84eq	postgres
+int84ge	postgres
+int84gt	postgres
+int84le	postgres
+int84lt	postgres
+int84mi	postgres
+int84mul	postgres
+int84ne	postgres
+int84pl	postgres
+int8_accum	postgres
+int8_accum_inv	postgres
+int8_avg	postgres
+int8_avg_accum	postgres
+int8_avg_accum_inv	postgres
+int8_avg_combine	postgres
+int8_avg_deserialize	postgres
+int8_avg_serialize	postgres
+int8_mul_cash	postgres
+int8_sum	postgres
+int8abs	postgres
+int8and	postgres
+int8dec	postgres
+int8dec_any	postgres
+int8div	postgres
+int8eq	postgres
+int8ge	postgres
+int8gt	postgres
+int8in	postgres
+int8inc	postgres
+int8inc_any	postgres
+int8inc_float8_float8	postgres
+int8inc_support	postgres
+int8larger	postgres
+int8le	postgres
+int8lt	postgres
+int8mi	postgres
+int8mod	postgres
+int8mul	postgres
+int8multirange	postgres
+int8ne	postgres
+int8not	postgres
+int8or	postgres
+int8out	postgres
+int8pl	postgres
+int8pl_inet	postgres
+int8range	postgres
+int8range_canonical	postgres
+int8range_subdiff	postgres
+int8recv	postgres
+int8send	postgres
+int8shl	postgres
+int8shr	postgres
+int8smaller	postgres
+int8um	postgres
+int8up	postgres
+int8xor	postgres
+integer_pl_date	postgres
+inter_lb	postgres
+inter_sb	postgres
+inter_sl	postgres
+internal_in	postgres
+internal_out	postgres
+interval	postgres mysql mariadb duckdb
+interval_accum	postgres
+interval_accum_inv	postgres
+interval_avg	postgres
+interval_cmp	postgres
+interval_combine	postgres
+interval_div	postgres
+interval_eq	postgres
+interval_ge	postgres
+interval_gt	postgres
+interval_hash	postgres
+interval_hash_extended	postgres
+interval_in	postgres
+interval_larger	postgres
+interval_le	postgres
+interval_lt	postgres
+interval_mi	postgres
+interval_mul	postgres
+interval_ne	postgres
+interval_out	postgres
+interval_pl	postgres
+interval_pl_date	postgres
+interval_pl_time	postgres
+interval_pl_timestamp	postgres
+interval_pl_timestamptz	postgres
+interval_pl_timetz	postgres
+interval_recv	postgres
+interval_send	postgres
+interval_smaller	postgres
+interval_support	postgres
+interval_um	postgres
+intervaltypmodin	postgres
+intervaltypmodout	postgres
+invoke	duckdb
+is_histogram_other_bin	duckdb
+is_normalized	postgres
+isclosed	postgres mariadb
+isdate	mssql
+isempty	postgres mariadb
+isfinite	postgres duckdb
+ishorizontal	postgres
+isinf	duckdb
+isjson	mssql
+isnan	duckdb
+isnull	mysql mariadb sqlite mssql
+isnumeric	mssql
+iso8859_1_to_utf8	postgres
+iso8859_to_utf8	postgres
+iso_to_koi8r	postgres
+iso_to_mic	postgres
+iso_to_win1251	postgres
+iso_to_win866	postgres
+isodow	duckdb
+isopen	postgres
+isoyear	duckdb
+isparallel	postgres
+isperp	postgres
+isvertical	postgres
+jaccard	duckdb
+jaro_similarity	duckdb
+jaro_winkler_similarity	duckdb
+johab_to_utf8	postgres
+json	mysql mariadb sqlite duckdb
+json_agg	postgres
+json_agg_finalfn	postgres
+json_agg_strict	postgres
+json_agg_strict_transfn	postgres
+json_agg_transfn	postgres
+json_array	postgres mysql mariadb sqlite mssql duckdb
+json_array_element	postgres
+json_array_element_text	postgres
+json_array_elements	postgres
+json_array_elements_text	postgres
+json_array_length	postgres sqlite duckdb
+json_build_array	postgres
+json_build_object	postgres
+json_each	postgres duckdb
+json_each_text	postgres
+json_error_position	sqlite
+json_extract	mysql mariadb sqlite duckdb
+json_extract_path	postgres duckdb
+json_extract_path_text	postgres duckdb
+json_group_array	sqlite duckdb
+json_group_object	sqlite duckdb
+json_in	postgres
+json_insert	mysql mariadb sqlite duckdb
+json_object	postgres mysql mariadb sqlite mssql duckdb
+json_object_agg	postgres
+json_object_agg_finalfn	postgres
+json_object_agg_strict	postgres
+json_object_agg_strict_transfn	postgres
+json_object_agg_transfn	postgres
+json_object_agg_unique	postgres
+json_object_agg_unique_strict	postgres
+json_object_agg_unique_strict_transfn	postgres
+json_object_agg_unique_transfn	postgres
+json_object_field	postgres
+json_object_field_text	postgres
+json_object_keys	postgres
+json_out	postgres
+json_patch	sqlite
+json_populate_record	postgres
+json_populate_recordset	postgres
+json_pretty	mysql mariadb sqlite duckdb
+json_query	mariadb mssql
+json_quote	mysql mariadb sqlite duckdb
+json_recv	postgres
+json_remove	mysql mariadb sqlite duckdb
+json_replace	mysql mariadb sqlite duckdb
+json_send	postgres
+json_set	mysql mariadb sqlite duckdb
+json_strip_nulls	postgres duckdb
+json_to_record	postgres
+json_to_recordset	postgres
+json_to_tsvector	postgres
+json_type	mysql mariadb sqlite duckdb
+json_typeof	postgres
+json_unquote	mysql mariadb
+json_valid	mysql mariadb sqlite duckdb
+json_value	mysql mariadb mssql duckdb
+jsonb	sqlite
+jsonb_agg	postgres
+jsonb_agg_finalfn	postgres
+jsonb_agg_strict	postgres
+jsonb_agg_strict_transfn	postgres
+jsonb_agg_transfn	postgres
+jsonb_array	sqlite
+jsonb_array_element	postgres
+jsonb_array_element_text	postgres
+jsonb_array_elements	postgres
+jsonb_array_elements_text	postgres
+jsonb_array_length	postgres
+jsonb_build_array	postgres
+jsonb_build_object	postgres
+jsonb_cmp	postgres
+jsonb_concat	postgres
+jsonb_contained	postgres
+jsonb_contains	postgres
+jsonb_delete	postgres
+jsonb_delete_path	postgres
+jsonb_each	postgres
+jsonb_each_text	postgres
+jsonb_eq	postgres
+jsonb_exists	postgres
+jsonb_exists_all	postgres
+jsonb_exists_any	postgres
+jsonb_extract	sqlite
+jsonb_extract_path	postgres
+jsonb_extract_path_text	postgres
+jsonb_ge	postgres
+jsonb_group_array	sqlite
+jsonb_group_object	sqlite
+jsonb_gt	postgres
+jsonb_hash	postgres
+jsonb_hash_extended	postgres
+jsonb_in	postgres
+jsonb_insert	postgres sqlite
+jsonb_le	postgres
+jsonb_lt	postgres
+jsonb_ne	postgres
+jsonb_object	postgres sqlite
+jsonb_object_agg	postgres
+jsonb_object_agg_finalfn	postgres
+jsonb_object_agg_strict	postgres
+jsonb_object_agg_strict_transfn	postgres
+jsonb_object_agg_transfn	postgres
+jsonb_object_agg_unique	postgres
+jsonb_object_agg_unique_strict	postgres
+jsonb_object_agg_unique_strict_transfn	postgres
+jsonb_object_agg_unique_transfn	postgres
+jsonb_object_field	postgres
+jsonb_object_field_text	postgres
+jsonb_object_keys	postgres
+jsonb_out	postgres
+jsonb_patch	sqlite
+jsonb_path_exists	postgres
+jsonb_path_exists_opr	postgres
+jsonb_path_exists_tz	postgres
+jsonb_path_match	postgres
+jsonb_path_match_opr	postgres
+jsonb_path_match_tz	postgres
+jsonb_path_query	postgres
+jsonb_path_query_array	postgres
+jsonb_path_query_array_tz	postgres
+jsonb_path_query_first	postgres
+jsonb_path_query_first_tz	postgres
+jsonb_path_query_tz	postgres
+jsonb_populate_record	postgres
+jsonb_populate_recordset	postgres
+jsonb_pretty	postgres
+jsonb_recv	postgres
+jsonb_remove	sqlite
+jsonb_replace	sqlite
+jsonb_send	postgres
+jsonb_set	postgres sqlite
+jsonb_set_lax	postgres
+jsonb_strip_nulls	postgres
+jsonb_subscript_handler	postgres
+jsonb_to_record	postgres
+jsonb_to_recordset	postgres
+jsonb_to_tsvector	postgres
+jsonb_typeof	postgres
+jsonpath_in	postgres
+jsonpath_out	postgres
+jsonpath_recv	postgres
+jsonpath_send	postgres
+julian	duckdb
+julianday	sqlite
+justify_days	postgres
+justify_hours	postgres
+justify_interval	postgres
+kahan_sum	duckdb
+koi8r_to_iso	postgres
+koi8r_to_mic	postgres
+koi8r_to_utf8	postgres
+koi8r_to_win1251	postgres
+koi8r_to_win866	postgres
+koi8u_to_utf8	postgres
+kurtosis	duckdb
+kurtosis_pop	duckdb
+lag	postgres mysql mariadb sqlite mssql duckdb
+language_handler_in	postgres
+language_handler_out	postgres
+last	mysql duckdb
+last_day	mysql mariadb duckdb
+last_insert_rowid	sqlite
+last_value	postgres mysql mariadb sqlite mssql duckdb
+lastval	postgres mariadb
+latin1_to_mic	postgres
+latin2_to_mic	postgres
+latin2_to_win1250	postgres
+latin3_to_mic	postgres
+latin4_to_mic	postgres
+lcase	mysql mariadb duckdb
+lcm	postgres duckdb
+lead	postgres mysql mariadb sqlite mssql duckdb
+least	postgres mysql mariadb mssql duckdb
+least_common_multiple	duckdb
+left	postgres mysql mariadb mssql duckdb
+left_grapheme	duckdb
+len	mssql duckdb
+length	postgres mysql mariadb sqlite duckdb
+length_grapheme	duckdb
+levenshtein	duckdb
+lgamma	duckdb
+like	postgres mysql mariadb sqlite mssql
+like_escape	postgres duckdb
+likejoinsel	postgres
+likelihood	sqlite
+likely	sqlite
+likesel	postgres
+line	postgres
+line_distance	postgres
+line_eq	postgres
+line_horizontal	postgres
+line_in	postgres
+line_interpt	postgres
+line_intersect	postgres
+line_out	postgres
+line_parallel	postgres
+line_perp	postgres
+line_recv	postgres
+line_send	postgres
+line_vertical	postgres
+list	mysql duckdb
+list_aggr	duckdb
+list_aggregate	duckdb
+list_any_value	duckdb
+list_append	duckdb
+list_apply	duckdb
+list_approx_count_distinct	duckdb
+list_avg	duckdb
+list_bit_and	duckdb
+list_bit_or	duckdb
+list_bit_xor	duckdb
+list_bool_and	duckdb
+list_bool_or	duckdb
+list_cat	duckdb
+list_concat	duckdb
+list_contains	duckdb
+list_cosine_distance	duckdb
+list_cosine_similarity	duckdb
+list_count	duckdb
+list_distance	duckdb
+list_distinct	duckdb
+list_dot_product	duckdb
+list_element	duckdb
+list_entropy	duckdb
+list_extract	duckdb
+list_filter	duckdb
+list_first	duckdb
+list_grade_up	duckdb
+list_has	duckdb
+list_has_all	duckdb
+list_has_any	duckdb
+list_histogram	duckdb
+list_indexof	duckdb
+list_inner_product	duckdb
+list_intersect	duckdb
+list_kurtosis	duckdb
+list_kurtosis_pop	duckdb
+list_last	duckdb
+list_mad	duckdb
+list_max	duckdb
+list_median	duckdb
+list_min	duckdb
+list_mode	duckdb
+list_negative_dot_product	duckdb
+list_negative_inner_product	duckdb
+list_pack	duckdb
+list_position	duckdb
+list_prepend	duckdb
+list_product	duckdb
+list_reduce	duckdb
+list_resize	duckdb
+list_reverse	duckdb
+list_reverse_sort	duckdb
+list_select	duckdb
+list_sem	duckdb
+list_skewness	duckdb
+list_slice	duckdb
+list_sort	duckdb
+list_stddev_pop	duckdb
+list_stddev_samp	duckdb
+list_string_agg	duckdb
+list_sum	duckdb
+list_transform	duckdb
+list_unique	duckdb
+list_value	duckdb
+list_var_pop	duckdb
+list_var_samp	duckdb
+list_where	duckdb
+list_zip	duckdb
+listagg	duckdb
+ln	postgres mysql mariadb duckdb
+lo_close	postgres
+lo_creat	postgres
+lo_create	postgres
+lo_export	postgres
+lo_from_bytea	postgres
+lo_get	postgres
+lo_import	postgres
+lo_lseek	postgres
+lo_lseek64	postgres
+lo_open	postgres
+lo_put	postgres
+lo_tell	postgres
+lo_tell64	postgres
+lo_truncate	postgres
+lo_truncate64	postgres
+lo_unlink	postgres
+load_extension	sqlite
+localtime	postgres mysql mariadb duckdb
+localtimestamp	postgres mysql mariadb duckdb
+locate	mysql mariadb
+log	postgres mysql mariadb mssql duckdb
+log10	postgres mysql mariadb mssql duckdb
+log2	mysql mariadb duckdb
+loread	postgres
+lower	postgres mysql mariadb sqlite mssql duckdb
+lower_inc	postgres
+lower_inf	postgres
+lowrite	postgres
+lpad	postgres mysql mariadb duckdb
+lseg	postgres
+lseg_center	postgres
+lseg_distance	postgres
+lseg_eq	postgres
+lseg_ge	postgres
+lseg_gt	postgres
+lseg_horizontal	postgres
+lseg_in	postgres
+lseg_interpt	postgres
+lseg_intersect	postgres
+lseg_le	postgres
+lseg_length	postgres
+lseg_lt	postgres
+lseg_ne	postgres
+lseg_out	postgres
+lseg_parallel	postgres
+lseg_perp	postgres
+lseg_recv	postgres
+lseg_send	postgres
+lseg_vertical	postgres
+ltrim	postgres mysql mariadb sqlite mssql duckdb
+lttb	duckdb
+macaddr	postgres
+macaddr8	postgres
+macaddr8_and	postgres
+macaddr8_cmp	postgres
+macaddr8_eq	postgres
+macaddr8_ge	postgres
+macaddr8_gt	postgres
+macaddr8_in	postgres
+macaddr8_le	postgres
+macaddr8_lt	postgres
+macaddr8_ne	postgres
+macaddr8_not	postgres
+macaddr8_or	postgres
+macaddr8_out	postgres
+macaddr8_recv	postgres
+macaddr8_send	postgres
+macaddr8_set7bit	postgres
+macaddr_and	postgres
+macaddr_cmp	postgres
+macaddr_eq	postgres
+macaddr_ge	postgres
+macaddr_gt	postgres
+macaddr_in	postgres
+macaddr_le	postgres
+macaddr_lt	postgres
+macaddr_ne	postgres
+macaddr_not	postgres
+macaddr_or	postgres
+macaddr_out	postgres
+macaddr_recv	postgres
+macaddr_send	postgres
+macaddr_sortsupport	postgres
+mad	duckdb
+make_date	postgres duckdb
+make_interval	postgres
+make_time	postgres duckdb
+make_timestamp	postgres duckdb
+make_timestamp_ms	duckdb
+make_timestamp_ns	duckdb
+make_timestamptz	postgres duckdb
+make_type	duckdb
+makeaclitem	postgres
+makedate	mysql mariadb
+maketime	mysql mariadb
+map	duckdb
+map_concat	duckdb
+map_contains	duckdb
+map_contains_entry	duckdb
+map_contains_value	duckdb
+map_entries	duckdb
+map_extract	duckdb
+map_extract_value	duckdb
+map_from_entries	duckdb
+map_keys	duckdb
+map_to_pg_oid	duckdb
+map_type_id_to_pg_oid	duckdb
+map_values	duckdb
+masklen	postgres
+match	mysql mariadb sqlite
+matchinfo	sqlite
+matchingjoinsel	postgres
+matchingsel	postgres
+max	postgres mysql mariadb sqlite mssql duckdb
+max_by	duckdb
+md5	postgres mysql mariadb duckdb
+md5_number	duckdb
+md5_number_lower	duckdb
+md5_number_upper	duckdb
+mean	duckdb
+median	mariadb duckdb
+mic_to_big5	postgres
+mic_to_euc_cn	postgres
+mic_to_euc_jp	postgres
+mic_to_euc_kr	postgres
+mic_to_euc_tw	postgres
+mic_to_iso	postgres
+mic_to_koi8r	postgres
+mic_to_latin1	postgres
+mic_to_latin2	postgres
+mic_to_latin3	postgres
+mic_to_latin4	postgres
+mic_to_sjis	postgres
+mic_to_win1250	postgres
+mic_to_win1251	postgres
+mic_to_win866	postgres
+microsecond	mysql mariadb duckdb
+millennium	duckdb
+millisecond	duckdb
+min	postgres mysql mariadb sqlite mssql duckdb
+min_by	duckdb
+min_scale	postgres
+minute	mysql mariadb duckdb
+mismatches	duckdb
+mod	postgres mysql mariadb duckdb
+mode	postgres mysql duckdb
+mode_final	postgres
+money	postgres
+month	mysql mariadb mssql duckdb
+monthname	mysql mariadb duckdb
+mul_d_interval	postgres
+multiply	duckdb
+multirange	postgres
+multirange_adjacent_multirange	postgres
+multirange_adjacent_range	postgres
+multirange_after_multirange	postgres
+multirange_after_range	postgres
+multirange_agg_finalfn	postgres
+multirange_agg_transfn	postgres
+multirange_before_multirange	postgres
+multirange_before_range	postgres
+multirange_cmp	postgres
+multirange_contained_by_multirange	postgres
+multirange_contained_by_range	postgres
+multirange_contains_elem	postgres
+multirange_contains_multirange	postgres
+multirange_contains_range	postgres
+multirange_eq	postgres
+multirange_ge	postgres
+multirange_gist_compress	postgres
+multirange_gist_consistent	postgres
+multirange_gt	postgres
+multirange_in	postgres
+multirange_intersect	postgres
+multirange_intersect_agg_transfn	postgres
+multirange_le	postgres
+multirange_lt	postgres
+multirange_minus	postgres
+multirange_ne	postgres
+multirange_out	postgres
+multirange_overlaps_multirange	postgres
+multirange_overlaps_range	postgres
+multirange_overleft_multirange	postgres
+multirange_overleft_range	postgres
+multirange_overright_multirange	postgres
+multirange_overright_range	postgres
+multirange_recv	postgres
+multirange_send	postgres
+multirange_typanalyze	postgres
+multirange_union	postgres
+multirangesel	postgres
+mxid_age	postgres
+name	postgres mysql
+nameconcatoid	postgres
+nameeq	postgres
+nameeqtext	postgres
+namege	postgres
+namegetext	postgres
+namegt	postgres
+namegttext	postgres
+nameiclike	postgres
+nameicnlike	postgres
+nameicregexeq	postgres
+nameicregexne	postgres
+namein	postgres
+namele	postgres
+nameletext	postgres
+namelike	postgres
+namelt	postgres
+namelttext	postgres
+namene	postgres
+namenetext	postgres
+namenlike	postgres
+nameout	postgres
+namerecv	postgres
+nameregexeq	postgres
+nameregexne	postgres
+namesend	postgres
+nanosecond	duckdb
+neqjoinsel	postgres
+neqsel	postgres
+netmask	postgres duckdb
+network	postgres duckdb
+network_cmp	postgres
+network_eq	postgres
+network_ge	postgres
+network_gt	postgres
+network_larger	postgres
+network_le	postgres
+network_lt	postgres
+network_ne	postgres
+network_overlap	postgres
+network_smaller	postgres
+network_sortsupport	postgres
+network_sub	postgres
+network_subeq	postgres
+network_subset_support	postgres
+network_sup	postgres
+network_supeq	postgres
+networkjoinsel	postgres
+networksel	postgres
+newid	mssql
+nextafter	duckdb
+nextval	postgres mariadb duckdb
+nfc_normalize	duckdb
+nlikejoinsel	postgres
+nlikesel	postgres
+normalize	postgres
+normalized_interval	duckdb
+not_ilike_escape	duckdb
+not_like_escape	duckdb
+notlike	postgres
+now	postgres mysql mariadb duckdb
+npoints	postgres
+nth_value	postgres mysql mariadb sqlite duckdb
+ntile	postgres mysql mariadb sqlite mssql duckdb
+nullif	postgres mysql mariadb sqlite mssql duckdb
+num_nonnulls	postgres
+num_nulls	postgres
+numeric	postgres mysql mariadb duckdb
+numeric_abs	postgres
+numeric_accum	postgres
+numeric_accum_inv	postgres
+numeric_add	postgres
+numeric_avg	postgres
+numeric_avg_accum	postgres
+numeric_avg_combine	postgres
+numeric_avg_deserialize	postgres
+numeric_avg_serialize	postgres
+numeric_cmp	postgres
+numeric_combine	postgres
+numeric_deserialize	postgres
+numeric_div	postgres
+numeric_div_trunc	postgres
+numeric_eq	postgres
+numeric_exp	postgres
+numeric_ge	postgres
+numeric_gt	postgres
+numeric_in	postgres
+numeric_inc	postgres
+numeric_larger	postgres
+numeric_le	postgres
+numeric_ln	postgres
+numeric_log	postgres
+numeric_lt	postgres
+numeric_mod	postgres
+numeric_mul	postgres
+numeric_ne	postgres
+numeric_out	postgres
+numeric_pl_pg_lsn	postgres
+numeric_poly_avg	postgres
+numeric_poly_combine	postgres
+numeric_poly_deserialize	postgres
+numeric_poly_serialize	postgres
+numeric_poly_stddev_pop	postgres
+numeric_poly_stddev_samp	postgres
+numeric_poly_sum	postgres
+numeric_poly_var_pop	postgres
+numeric_poly_var_samp	postgres
+numeric_power	postgres
+numeric_recv	postgres
+numeric_send	postgres
+numeric_serialize	postgres
+numeric_smaller	postgres
+numeric_sortsupport	postgres
+numeric_sqrt	postgres
+numeric_stddev_pop	postgres
+numeric_stddev_samp	postgres
+numeric_sub	postgres
+numeric_sum	postgres
+numeric_support	postgres
+numeric_uminus	postgres
+numeric_uplus	postgres
+numeric_var_pop	postgres
+numeric_var_samp	postgres
+numerictypmodin	postgres
+numerictypmodout	postgres
+nummultirange	postgres
+numnode	postgres
+numrange	postgres
+numrange_subdiff	postgres
+obj_description	postgres duckdb
+octet_length	postgres mysql mariadb sqlite duckdb
+offsets	sqlite mssql
+oid	postgres sqlite
+oideq	postgres
+oidge	postgres
+oidgt	postgres
+oidin	postgres
+oidlarger	postgres
+oidle	postgres
+oidlt	postgres
+oidne	postgres
+oidout	postgres
+oidrecv	postgres
+oidsend	postgres
+oidsmaller	postgres
+oidvectoreq	postgres
+oidvectorge	postgres
+oidvectorgt	postgres
+oidvectorin	postgres
+oidvectorle	postgres
+oidvectorlt	postgres
+oidvectorne	postgres
+oidvectorout	postgres
+oidvectorrecv	postgres
+oidvectorsend	postgres
+oidvectortypes	postgres
+on_pb	postgres
+on_pl	postgres
+on_ppath	postgres
+on_ps	postgres
+on_sb	postgres
+on_sl	postgres
+optimize	mysql mariadb sqlite
+ord	mysql mariadb duckdb
+ordered_set_transition	postgres
+ordered_set_transition_multi	postgres
+overlaps	postgres mariadb
+overlay	postgres duckdb
+parse_dirname	duckdb
+parse_dirpath	duckdb
+parse_duckdb_log_message	duckdb
+parse_filename	duckdb
+parse_formatted_bytes	duckdb
+parse_ident	postgres
+parse_path	duckdb
+path	postgres mysql
+path_add	postgres
+path_add_pt	postgres
+path_contain_pt	postgres
+path_distance	postgres
+path_div_pt	postgres
+path_in	postgres
+path_inter	postgres
+path_join	duckdb
+path_length	postgres
+path_mul_pt	postgres
+path_n_eq	postgres
+path_n_ge	postgres
+path_n_gt	postgres
+path_n_le	postgres
+path_n_lt	postgres
+path_npoints	postgres
+path_out	postgres
+path_recv	postgres
+path_send	postgres
+path_sub_pt	postgres
+patindex	mssql
+pclose	postgres
+percent_rank	postgres mysql mariadb sqlite mssql duckdb
+percent_rank_final	postgres
+percentile_cont	postgres mariadb mssql duckdb
+percentile_cont_float8_final	postgres
+percentile_cont_float8_multi_final	postgres
+percentile_cont_interval_final	postgres
+percentile_cont_interval_multi_final	postgres
+percentile_disc	postgres mariadb mssql duckdb
+percentile_disc_final	postgres
+percentile_disc_multi_final	postgres
+period_add	mysql mariadb
+period_diff	mysql mariadb
+pg_advisory_lock	postgres
+pg_advisory_lock_shared	postgres
+pg_advisory_unlock	postgres
+pg_advisory_unlock_all	postgres
+pg_advisory_unlock_shared	postgres
+pg_advisory_xact_lock	postgres
+pg_advisory_xact_lock_shared	postgres
+pg_available_extension_versions	postgres
+pg_available_extensions	postgres
+pg_backend_pid	postgres
+pg_backup_start	postgres
+pg_backup_stop	postgres
+pg_blocking_pids	postgres
+pg_cancel_backend	postgres
+pg_char_to_encoding	postgres
+pg_client_encoding	postgres
+pg_collation_actual_version	postgres
+pg_collation_for	postgres
+pg_collation_is_visible	postgres duckdb
+pg_column_compression	postgres
+pg_column_is_updatable	postgres
+pg_column_size	postgres
+pg_conf_load_time	postgres duckdb
+pg_config	postgres
+pg_control_checkpoint	postgres
+pg_control_init	postgres
+pg_control_recovery	postgres
+pg_control_system	postgres
+pg_conversion_is_visible	postgres duckdb
+pg_copy_logical_replication_slot	postgres
+pg_copy_physical_replication_slot	postgres
+pg_create_logical_replication_slot	postgres
+pg_create_physical_replication_slot	postgres
+pg_create_restore_point	postgres
+pg_current_logfile	postgres
+pg_current_snapshot	postgres
+pg_current_wal_flush_lsn	postgres
+pg_current_wal_insert_lsn	postgres
+pg_current_wal_lsn	postgres
+pg_current_xact_id	postgres
+pg_current_xact_id_if_assigned	postgres
+pg_cursor	postgres
+pg_database_collation_actual_version	postgres
+pg_database_size	postgres
+pg_ddl_command_in	postgres
+pg_ddl_command_out	postgres
+pg_ddl_command_recv	postgres
+pg_ddl_command_send	postgres
+pg_dependencies_in	postgres
+pg_dependencies_out	postgres
+pg_dependencies_recv	postgres
+pg_dependencies_send	postgres
+pg_describe_object	postgres
+pg_drop_replication_slot	postgres
+pg_encoding_max_length	postgres
+pg_encoding_to_char	postgres
+pg_event_trigger_ddl_commands	postgres
+pg_event_trigger_dropped_objects	postgres
+pg_event_trigger_table_rewrite_oid	postgres
+pg_event_trigger_table_rewrite_reason	postgres
+pg_export_snapshot	postgres
+pg_extension_config_dump	postgres
+pg_extension_update_paths	postgres
+pg_filenode_relation	postgres
+pg_function_is_visible	postgres duckdb
+pg_get_backend_memory_contexts	postgres
+pg_get_catalog_foreign_keys	postgres
+pg_get_constraintdef	postgres duckdb
+pg_get_expr	postgres duckdb
+pg_get_function_arg_default	postgres
+pg_get_function_arguments	postgres
+pg_get_function_identity_arguments	postgres
+pg_get_function_result	postgres
+pg_get_function_sqlbody	postgres
+pg_get_functiondef	postgres
+pg_get_indexdef	postgres
+pg_get_keywords	postgres
+pg_get_multixact_members	postgres
+pg_get_object_address	postgres
+pg_get_partition_constraintdef	postgres
+pg_get_partkeydef	postgres
+pg_get_publication_tables	postgres
+pg_get_replica_identity_index	postgres
+pg_get_replication_slots	postgres
+pg_get_ruledef	postgres
+pg_get_serial_sequence	postgres
+pg_get_shmem_allocations	postgres
+pg_get_statisticsobjdef	postgres
+pg_get_statisticsobjdef_columns	postgres
+pg_get_statisticsobjdef_expressions	postgres
+pg_get_triggerdef	postgres
+pg_get_userbyid	postgres
+pg_get_viewdef	postgres duckdb
+pg_get_wal_replay_pause_state	postgres
+pg_get_wal_resource_managers	postgres
+pg_has_role	postgres duckdb
+pg_hba_file_rules	postgres
+pg_ident_file_mappings	postgres
+pg_identify_object	postgres
+pg_identify_object_as_address	postgres
+pg_import_system_collations	postgres
+pg_index_column_has_property	postgres
+pg_index_has_property	postgres
+pg_indexam_has_property	postgres
+pg_indexam_progress_phasename	postgres
+pg_indexes_size	postgres
+pg_input_error_info	postgres
+pg_input_is_valid	postgres
+pg_is_in_recovery	postgres
+pg_is_other_temp_schema	postgres duckdb
+pg_is_wal_replay_paused	postgres
+pg_isolation_test_session_is_blocked	postgres
+pg_jit_available	postgres
+pg_last_committed_xact	postgres
+pg_last_wal_receive_lsn	postgres
+pg_last_wal_replay_lsn	postgres
+pg_last_xact_replay_timestamp	postgres
+pg_listening_channels	postgres
+pg_lock_status	postgres
+pg_log_backend_memory_contexts	postgres
+pg_log_standby_snapshot	postgres
+pg_logical_emit_message	postgres
+pg_logical_slot_get_binary_changes	postgres
+pg_logical_slot_get_changes	postgres
+pg_logical_slot_peek_binary_changes	postgres
+pg_logical_slot_peek_changes	postgres
+pg_ls_archive_statusdir	postgres
+pg_ls_dir	postgres
+pg_ls_logdir	postgres
+pg_ls_logicalmapdir	postgres
+pg_ls_logicalsnapdir	postgres
+pg_ls_replslotdir	postgres
+pg_ls_tmpdir	postgres
+pg_ls_waldir	postgres
+pg_lsn	postgres
+pg_lsn_cmp	postgres
+pg_lsn_eq	postgres
+pg_lsn_ge	postgres
+pg_lsn_gt	postgres
+pg_lsn_hash	postgres
+pg_lsn_hash_extended	postgres
+pg_lsn_in	postgres
+pg_lsn_larger	postgres
+pg_lsn_le	postgres
+pg_lsn_lt	postgres
+pg_lsn_mi	postgres
+pg_lsn_mii	postgres
+pg_lsn_ne	postgres
+pg_lsn_out	postgres
+pg_lsn_pli	postgres
+pg_lsn_recv	postgres
+pg_lsn_send	postgres
+pg_lsn_smaller	postgres
+pg_mcv_list_in	postgres
+pg_mcv_list_items	postgres
+pg_mcv_list_out	postgres
+pg_mcv_list_recv	postgres
+pg_mcv_list_send	postgres
+pg_my_temp_schema	postgres duckdb
+pg_ndistinct_in	postgres
+pg_ndistinct_out	postgres
+pg_ndistinct_recv	postgres
+pg_ndistinct_send	postgres
+pg_nextoid	postgres
+pg_node_tree_in	postgres
+pg_node_tree_out	postgres
+pg_node_tree_recv	postgres
+pg_node_tree_send	postgres
+pg_notification_queue_usage	postgres
+pg_notify	postgres
+pg_opclass_is_visible	postgres duckdb
+pg_operator_is_visible	postgres duckdb
+pg_opfamily_is_visible	postgres duckdb
+pg_options_to_table	postgres
+pg_partition_ancestors	postgres
+pg_partition_root	postgres
+pg_partition_tree	postgres
+pg_postmaster_start_time	postgres duckdb
+pg_prepared_statement	postgres
+pg_prepared_xact	postgres
+pg_promote	postgres
+pg_read_binary_file	postgres
+pg_read_file	postgres
+pg_read_file_old	postgres
+pg_relation_filenode	postgres
+pg_relation_filepath	postgres
+pg_relation_is_publishable	postgres
+pg_relation_is_updatable	postgres
+pg_relation_size	postgres
+pg_reload_conf	postgres
+pg_replication_origin_advance	postgres
+pg_replication_origin_create	postgres
+pg_replication_origin_drop	postgres
+pg_replication_origin_oid	postgres
+pg_replication_origin_progress	postgres
+pg_replication_origin_session_is_setup	postgres
+pg_replication_origin_session_progress	postgres
+pg_replication_origin_session_reset	postgres
+pg_replication_origin_session_setup	postgres
+pg_replication_origin_xact_reset	postgres
+pg_replication_origin_xact_setup	postgres
+pg_replication_slot_advance	postgres
+pg_rotate_logfile	postgres
+pg_rotate_logfile_old	postgres
+pg_safe_snapshot_blocking_pids	postgres
+pg_sequence_last_value	postgres
+pg_sequence_parameters	postgres
+pg_settings_get_flags	postgres
+pg_show_all_file_settings	postgres
+pg_show_all_settings	postgres
+pg_show_replication_origin_status	postgres
+pg_size_bytes	postgres
+pg_size_pretty	postgres duckdb
+pg_sleep	postgres duckdb
+pg_sleep_for	postgres
+pg_sleep_until	postgres
+pg_snapshot_in	postgres
+pg_snapshot_out	postgres
+pg_snapshot_recv	postgres
+pg_snapshot_send	postgres
+pg_snapshot_xip	postgres
+pg_snapshot_xmax	postgres
+pg_snapshot_xmin	postgres
+pg_split_walfile_name	postgres
+pg_stat_clear_snapshot	postgres
+pg_stat_file	postgres
+pg_stat_force_next_flush	postgres
+pg_stat_get_activity	postgres
+pg_stat_get_analyze_count	postgres
+pg_stat_get_archiver	postgres
+pg_stat_get_autoanalyze_count	postgres
+pg_stat_get_autovacuum_count	postgres
+pg_stat_get_backend_activity	postgres
+pg_stat_get_backend_activity_start	postgres
+pg_stat_get_backend_client_addr	postgres
+pg_stat_get_backend_client_port	postgres
+pg_stat_get_backend_dbid	postgres
+pg_stat_get_backend_idset	postgres
+pg_stat_get_backend_pid	postgres
+pg_stat_get_backend_start	postgres
+pg_stat_get_backend_subxact	postgres
+pg_stat_get_backend_userid	postgres
+pg_stat_get_backend_wait_event	postgres
+pg_stat_get_backend_wait_event_type	postgres
+pg_stat_get_backend_xact_start	postgres
+pg_stat_get_bgwriter_buf_written_checkpoints	postgres
+pg_stat_get_bgwriter_buf_written_clean	postgres
+pg_stat_get_bgwriter_maxwritten_clean	postgres
+pg_stat_get_bgwriter_requested_checkpoints	postgres
+pg_stat_get_bgwriter_stat_reset_time	postgres
+pg_stat_get_bgwriter_timed_checkpoints	postgres
+pg_stat_get_blocks_fetched	postgres
+pg_stat_get_blocks_hit	postgres
+pg_stat_get_buf_alloc	postgres
+pg_stat_get_buf_fsync_backend	postgres
+pg_stat_get_buf_written_backend	postgres
+pg_stat_get_checkpoint_sync_time	postgres
+pg_stat_get_checkpoint_write_time	postgres
+pg_stat_get_db_active_time	postgres
+pg_stat_get_db_blk_read_time	postgres
+pg_stat_get_db_blk_write_time	postgres
+pg_stat_get_db_blocks_fetched	postgres
+pg_stat_get_db_blocks_hit	postgres
+pg_stat_get_db_checksum_failures	postgres
+pg_stat_get_db_checksum_last_failure	postgres
+pg_stat_get_db_conflict_all	postgres
+pg_stat_get_db_conflict_bufferpin	postgres
+pg_stat_get_db_conflict_lock	postgres
+pg_stat_get_db_conflict_logicalslot	postgres
+pg_stat_get_db_conflict_snapshot	postgres
+pg_stat_get_db_conflict_startup_deadlock	postgres
+pg_stat_get_db_conflict_tablespace	postgres
+pg_stat_get_db_deadlocks	postgres
+pg_stat_get_db_idle_in_transaction_time	postgres
+pg_stat_get_db_numbackends	postgres
+pg_stat_get_db_session_time	postgres
+pg_stat_get_db_sessions	postgres
+pg_stat_get_db_sessions_abandoned	postgres
+pg_stat_get_db_sessions_fatal	postgres
+pg_stat_get_db_sessions_killed	postgres
+pg_stat_get_db_stat_reset_time	postgres
+pg_stat_get_db_temp_bytes	postgres
+pg_stat_get_db_temp_files	postgres
+pg_stat_get_db_tuples_deleted	postgres
+pg_stat_get_db_tuples_fetched	postgres
+pg_stat_get_db_tuples_inserted	postgres
+pg_stat_get_db_tuples_returned	postgres
+pg_stat_get_db_tuples_updated	postgres
+pg_stat_get_db_xact_commit	postgres
+pg_stat_get_db_xact_rollback	postgres
+pg_stat_get_dead_tuples	postgres
+pg_stat_get_function_calls	postgres
+pg_stat_get_function_self_time	postgres
+pg_stat_get_function_total_time	postgres
+pg_stat_get_ins_since_vacuum	postgres
+pg_stat_get_io	postgres
+pg_stat_get_last_analyze_time	postgres
+pg_stat_get_last_autoanalyze_time	postgres
+pg_stat_get_last_autovacuum_time	postgres
+pg_stat_get_last_vacuum_time	postgres
+pg_stat_get_lastscan	postgres
+pg_stat_get_live_tuples	postgres
+pg_stat_get_mod_since_analyze	postgres
+pg_stat_get_numscans	postgres
+pg_stat_get_progress_info	postgres
+pg_stat_get_recovery_prefetch	postgres
+pg_stat_get_replication_slot	postgres
+pg_stat_get_slru	postgres
+pg_stat_get_snapshot_timestamp	postgres
+pg_stat_get_subscription	postgres
+pg_stat_get_subscription_stats	postgres
+pg_stat_get_tuples_deleted	postgres
+pg_stat_get_tuples_fetched	postgres
+pg_stat_get_tuples_hot_updated	postgres
+pg_stat_get_tuples_inserted	postgres
+pg_stat_get_tuples_newpage_updated	postgres
+pg_stat_get_tuples_returned	postgres
+pg_stat_get_tuples_updated	postgres
+pg_stat_get_vacuum_count	postgres
+pg_stat_get_wal	postgres
+pg_stat_get_wal_receiver	postgres
+pg_stat_get_wal_senders	postgres
+pg_stat_get_xact_blocks_fetched	postgres
+pg_stat_get_xact_blocks_hit	postgres
+pg_stat_get_xact_function_calls	postgres
+pg_stat_get_xact_function_self_time	postgres
+pg_stat_get_xact_function_total_time	postgres
+pg_stat_get_xact_numscans	postgres
+pg_stat_get_xact_tuples_deleted	postgres
+pg_stat_get_xact_tuples_fetched	postgres
+pg_stat_get_xact_tuples_hot_updated	postgres
+pg_stat_get_xact_tuples_inserted	postgres
+pg_stat_get_xact_tuples_newpage_updated	postgres
+pg_stat_get_xact_tuples_returned	postgres
+pg_stat_get_xact_tuples_updated	postgres
+pg_stat_have_stats	postgres
+pg_stat_reset	postgres
+pg_stat_reset_replication_slot	postgres
+pg_stat_reset_shared	postgres
+pg_stat_reset_single_function_counters	postgres
+pg_stat_reset_single_table_counters	postgres
+pg_stat_reset_slru	postgres
+pg_stat_reset_subscription_stats	postgres
+pg_statistics_obj_is_visible	postgres
+pg_stop_making_pinned_objects	postgres
+pg_switch_wal	postgres
+pg_table_is_visible	postgres duckdb
+pg_table_size	postgres
+pg_tablespace_databases	postgres
+pg_tablespace_location	postgres
+pg_tablespace_size	postgres
+pg_terminate_backend	postgres
+pg_timezone_abbrevs	postgres
+pg_timezone_names	postgres duckdb
+pg_total_relation_size	postgres
+pg_trigger_depth	postgres
+pg_try_advisory_lock	postgres
+pg_try_advisory_lock_shared	postgres
+pg_try_advisory_xact_lock	postgres
+pg_try_advisory_xact_lock_shared	postgres
+pg_ts_config_is_visible	postgres duckdb
+pg_ts_dict_is_visible	postgres duckdb
+pg_ts_parser_is_visible	postgres duckdb
+pg_ts_template_is_visible	postgres duckdb
+pg_type_is_visible	postgres duckdb
+pg_typeof	postgres duckdb
+pg_visible_in_snapshot	postgres
+pg_wal_lsn_diff	postgres
+pg_wal_replay_pause	postgres
+pg_wal_replay_resume	postgres
+pg_walfile_name	postgres
+pg_walfile_name_offset	postgres
+pg_xact_commit_timestamp	postgres
+pg_xact_commit_timestamp_origin	postgres
+pg_xact_status	postgres
+phraseto_tsquery	postgres
+pi	postgres mysql mariadb mssql duckdb
+plainto_tsquery	postgres
+plpgsql_call_handler	postgres
+plpgsql_inline_handler	postgres
+plpgsql_validator	postgres
+point	postgres mysql
+point_above	postgres
+point_add	postgres
+point_below	postgres
+point_distance	postgres
+point_div	postgres
+point_eq	postgres
+point_horiz	postgres
+point_in	postgres
+point_left	postgres
+point_mul	postgres
+point_ne	postgres
+point_out	postgres
+point_recv	postgres
+point_right	postgres
+point_send	postgres
+point_sub	postgres
+point_vert	postgres
+poly_above	postgres
+poly_below	postgres
+poly_center	postgres
+poly_contain	postgres
+poly_contain_pt	postgres
+poly_contained	postgres
+poly_distance	postgres
+poly_in	postgres
+poly_left	postgres
+poly_npoints	postgres
+poly_out	postgres
+poly_overabove	postgres
+poly_overbelow	postgres
+poly_overlap	postgres
+poly_overleft	postgres
+poly_overright	postgres
+poly_recv	postgres
+poly_right	postgres
+poly_same	postgres
+poly_send	postgres
+polygon	postgres mysql mariadb
+popen	postgres
+position	postgres mysql mariadb duckdb
+positionjoinsel	postgres
+positionsel	postgres
+postgresql_fdw_validator	postgres
+pow	postgres mysql mariadb duckdb
+power	postgres mysql mariadb mssql duckdb
+prefix	duckdb
+prefixjoinsel	postgres
+prefixsel	postgres
+printf	sqlite duckdb
+product	duckdb
+prsd_end	postgres
+prsd_headline	postgres
+prsd_lextype	postgres
+prsd_nexttoken	postgres
+prsd_start	postgres
+pt_contained_circle	postgres
+pt_contained_poly	postgres
+quantile	duckdb
+quantile_cont	duckdb
+quantile_disc	duckdb
+quarter	mysql mariadb duckdb
+query_to_xml	postgres
+query_to_xml_and_xmlschema	postgres
+query_to_xmlschema	postgres
+querytree	postgres
+quote	mysql mariadb sqlite
+quote_ident	postgres
+quote_literal	postgres
+quote_nullable	postgres
+quotename	mssql
+radians	postgres mysql mariadb mssql duckdb
+radius	postgres
+rand	mysql mariadb mssql
+random	postgres mysql sqlite duckdb
+random_normal	postgres
+randomblob	sqlite
+range	mysql mariadb duckdb
+range_adjacent	postgres
+range_adjacent_multirange	postgres
+range_after	postgres
+range_after_multirange	postgres
+range_agg	postgres
+range_agg_finalfn	postgres
+range_agg_transfn	postgres
+range_before	postgres
+range_before_multirange	postgres
+range_cmp	postgres
+range_contained_by	postgres
+range_contained_by_multirange	postgres
+range_contains	postgres
+range_contains_elem	postgres
+range_contains_multirange	postgres
+range_eq	postgres
+range_ge	postgres
+range_gist_consistent	postgres
+range_gist_penalty	postgres
+range_gist_picksplit	postgres
+range_gist_same	postgres
+range_gist_union	postgres
+range_gt	postgres
+range_in	postgres
+range_intersect	postgres
+range_intersect_agg	postgres
+range_intersect_agg_transfn	postgres
+range_le	postgres
+range_lt	postgres
+range_merge	postgres
+range_minus	postgres
+range_ne	postgres
+range_out	postgres
+range_overlaps	postgres
+range_overlaps_multirange	postgres
+range_overleft	postgres
+range_overleft_multirange	postgres
+range_overright	postgres
+range_overright_multirange	postgres
+range_recv	postgres
+range_send	postgres
+range_typanalyze	postgres
+range_union	postgres
+rangesel	postgres
+rank	postgres mysql mariadb sqlite mssql duckdb
+rank_final	postgres
+raw_array_subscript_handler	postgres
+record_eq	postgres
+record_ge	postgres
+record_gt	postgres
+record_image_eq	postgres
+record_image_ge	postgres
+record_image_gt	postgres
+record_image_le	postgres
+record_image_lt	postgres
+record_image_ne	postgres
+record_in	postgres
+record_le	postgres
+record_lt	postgres
+record_ne	postgres
+record_out	postgres
+record_recv	postgres
+record_send	postgres
+reduce	duckdb
+regclass	postgres
+regclassin	postgres
+regclassout	postgres
+regclassrecv	postgres
+regclasssend	postgres
+regcollationin	postgres
+regcollationout	postgres
+regcollationrecv	postgres
+regcollationsend	postgres
+regconfigin	postgres
+regconfigout	postgres
+regconfigrecv	postgres
+regconfigsend	postgres
+regdictionaryin	postgres
+regdictionaryout	postgres
+regdictionaryrecv	postgres
+regdictionarysend	postgres
+regexeqjoinsel	postgres
+regexeqsel	postgres
+regexnejoinsel	postgres
+regexnesel	postgres
+regexp_count	postgres
+regexp_escape	duckdb
+regexp_extract	duckdb
+regexp_extract_all	duckdb
+regexp_full_match	duckdb
+regexp_instr	postgres mysql mariadb
+regexp_like	postgres mysql
+regexp_match	postgres
+regexp_matches	postgres duckdb
+regexp_replace	postgres mysql mariadb duckdb
+regexp_split_to_array	postgres duckdb
+regexp_split_to_table	postgres duckdb
+regexp_substr	postgres mysql mariadb
+regnamespacein	postgres
+regnamespaceout	postgres
+regnamespacerecv	postgres
+regnamespacesend	postgres
+regoperatorin	postgres
+regoperatorout	postgres
+regoperatorrecv	postgres
+regoperatorsend	postgres
+regoperin	postgres
+regoperout	postgres
+regoperrecv	postgres
+regopersend	postgres
+regprocedurein	postgres
+regprocedureout	postgres
+regprocedurerecv	postgres
+regproceduresend	postgres
+regprocin	postgres
+regprocout	postgres
+regprocrecv	postgres
+regprocsend	postgres
+regr_avgx	postgres duckdb
+regr_avgy	postgres duckdb
+regr_count	postgres duckdb
+regr_intercept	postgres duckdb
+regr_r2	postgres duckdb
+regr_slope	postgres duckdb
+regr_sxx	postgres duckdb
+regr_sxy	postgres duckdb
+regr_syy	postgres duckdb
+regrolein	postgres
+regroleout	postgres
+regrolerecv	postgres
+regrolesend	postgres
+regtypein	postgres
+regtypeout	postgres
+regtyperecv	postgres
+regtypesend	postgres
+remap_struct	duckdb
+repeat	postgres mysql mariadb duckdb
+replace	postgres mysql mariadb sqlite mssql duckdb
+replace_type	duckdb
+replicate	mssql
+reservoir_quantile	duckdb
+reverse	postgres mysql mariadb mssql duckdb
+ri_fkey_cascade_del	
+ri_fkey_cascade_upd	
+ri_fkey_check_ins	
+ri_fkey_check_upd	
+ri_fkey_noaction_del	
+ri_fkey_noaction_upd	
+ri_fkey_restrict_del	
+ri_fkey_restrict_upd	
+ri_fkey_setdefault_del	
+ri_fkey_setdefault_upd	
+ri_fkey_setnull_del	
+ri_fkey_setnull_upd	
+right	postgres mysql mariadb mssql duckdb
+right_grapheme	duckdb
+round	postgres mysql mariadb sqlite mssql duckdb
+round_even	duckdb
+roundbankers	duckdb
+row	postgres mysql mariadb duckdb
+row_number	postgres mysql mariadb sqlite mssql duckdb
+row_security_active	postgres
+row_to_json	postgres duckdb
+rpad	postgres mysql mariadb duckdb
+rtreecheck	sqlite
+rtreedepth	sqlite
+rtreenode	sqlite
+rtrim	postgres mysql mariadb sqlite mssql duckdb
+satisfies_hash_partition	postgres
+scalargejoinsel	postgres
+scalargesel	postgres
+scalargtjoinsel	postgres
+scalargtsel	postgres
+scalarlejoinsel	postgres
+scalarlesel	postgres
+scalarltjoinsel	postgres
+scalarltsel	postgres
+scale	postgres
+schema_to_xml	postgres
+schema_to_xml_and_xmlschema	postgres
+schema_to_xmlschema	postgres
+sec_to_time	mysql mariadb
+second	mysql mariadb duckdb
+sem	duckdb
+session_user	postgres mysql mariadb mssql duckdb
+set_bit	postgres mssql duckdb
+set_byte	postgres
+set_config	postgres
+set_masklen	postgres
+setseed	postgres duckdb
+setval	postgres mariadb duckdb
+setweight	postgres
+sha1	mysql mariadb duckdb
+sha224	postgres
+sha256	postgres duckdb
+sha384	postgres
+sha512	postgres
+shell_in	postgres
+shell_out	postgres
+shift_jis_2004_to_euc_jis_2004	postgres
+shift_jis_2004_to_utf8	postgres
+shobj_description	postgres duckdb
+sign	postgres mysql mariadb sqlite mssql duckdb
+signbit	duckdb
+similar_escape	postgres
+similar_to_escape	postgres
+sin	postgres mysql mariadb mssql duckdb
+sind	postgres
+sinh	postgres duckdb
+sjis_to_euc_jp	postgres
+sjis_to_mic	postgres
+sjis_to_utf8	postgres
+skewness	duckdb
+sleep_ms	duckdb
+slope	postgres
+snippet	sqlite
+soundex	mysql mariadb sqlite mssql
+space	mysql mariadb mssql
+spg_bbox_quad_config	postgres
+spg_box_quad_choose	postgres
+spg_box_quad_config	postgres
+spg_box_quad_inner_consistent	postgres
+spg_box_quad_leaf_consistent	postgres
+spg_box_quad_picksplit	postgres
+spg_kd_choose	postgres
+spg_kd_config	postgres
+spg_kd_inner_consistent	postgres
+spg_kd_picksplit	postgres
+spg_poly_quad_compress	postgres
+spg_quad_choose	postgres
+spg_quad_config	postgres
+spg_quad_inner_consistent	postgres
+spg_quad_leaf_consistent	postgres
+spg_quad_picksplit	postgres
+spg_range_quad_choose	postgres
+spg_range_quad_config	postgres
+spg_range_quad_inner_consistent	postgres
+spg_range_quad_leaf_consistent	postgres
+spg_range_quad_picksplit	postgres
+spg_text_choose	postgres
+spg_text_config	postgres
+spg_text_inner_consistent	postgres
+spg_text_leaf_consistent	postgres
+spg_text_picksplit	postgres
+spghandler	postgres
+split	duckdb
+split_part	postgres duckdb
+sqlite_compileoption_get	sqlite
+sqlite_compileoption_used	sqlite
+sqlite_log	sqlite
+sqlite_source_id	sqlite
+sqlite_version	sqlite
+sqrt	postgres mysql mariadb mssql duckdb
+square	mssql
+st_asbinary	mysql mariadb duckdb
+st_astext	mysql mariadb duckdb
+st_aswkb	mysql mariadb duckdb
+st_aswkt	mysql mariadb duckdb
+st_crs	duckdb
+st_geomfromwkb	mysql mariadb duckdb
+st_intersects_extent	duckdb
+st_setcrs	duckdb
+starts_with	postgres duckdb
+statement_timestamp	postgres
+stats	duckdb
+stddev	postgres mysql mariadb duckdb
+stddev_pop	postgres mysql mariadb duckdb
+stddev_samp	postgres mysql mariadb duckdb
+str	mssql
+str_split	duckdb
+str_split_regex	duckdb
+str_to_date	mysql mariadb
+strcmp	mysql mariadb
+strftime	sqlite duckdb
+string_agg	postgres sqlite mssql duckdb
+string_agg_combine	postgres
+string_agg_deserialize	postgres
+string_agg_finalfn	postgres
+string_agg_serialize	postgres
+string_agg_transfn	postgres
+string_split	duckdb
+string_split_regex	duckdb
+string_to_array	postgres duckdb
+string_to_table	postgres
+strip	postgres
+strip_accents	duckdb
+strlen	duckdb
+strpos	postgres duckdb
+strptime	duckdb
+struct_concat	duckdb
+struct_contains	duckdb
+struct_extract	duckdb
+struct_extract_at	duckdb
+struct_has	duckdb
+struct_indexof	duckdb
+struct_insert	duckdb
+struct_keys	duckdb
+struct_pack	duckdb
+struct_position	duckdb
+struct_update	duckdb
+struct_values	duckdb
+stuff	mssql
+substr	postgres mysql mariadb sqlite duckdb
+substring	postgres mysql mariadb sqlite mssql duckdb
+substring_grapheme	duckdb
+substring_index	mysql mariadb
+subtime	mysql mariadb
+subtract	duckdb
+subtype	sqlite
+suffix	duckdb
+sum	postgres mysql mariadb sqlite mssql duckdb
+sum_no_overflow	duckdb
+sumkahan	duckdb
+suppress_redundant_updates_trigger	postgres
+switch	duckdb
+sysdatetime	mssql
+system	postgres mysql
+system_user	postgres mysql mariadb mssql
+table_am_handler_in	postgres
+table_am_handler_out	postgres
+table_to_xml	postgres
+table_to_xml_and_xmlschema	postgres
+table_to_xmlschema	postgres
+tan	postgres mysql mariadb mssql duckdb
+tand	postgres
+tanh	postgres duckdb
+text	postgres mysql mariadb duckdb
+text_ge	postgres
+text_gt	postgres
+text_larger	postgres
+text_le	postgres
+text_lt	postgres
+text_pattern_ge	postgres
+text_pattern_gt	postgres
+text_pattern_le	postgres
+text_pattern_lt	postgres
+text_smaller	postgres
+text_starts_with_support	postgres
+textanycat	postgres
+textcat	postgres
+texteq	postgres
+texteqname	postgres
+textgename	postgres
+textgtname	postgres
+texticlike	postgres
+texticlike_support	postgres
+texticnlike	postgres
+texticregexeq	postgres
+texticregexeq_support	postgres
+texticregexne	postgres
+textin	postgres
+textlen	postgres
+textlename	postgres
+textlike	postgres
+textlike_support	postgres
+textltname	postgres
+textne	postgres
+textnename	postgres
+textnlike	postgres
+textout	postgres
+textrecv	postgres
+textregexeq	postgres
+textregexeq_support	postgres
+textregexne	postgres
+textsend	postgres
+thesaurus_init	postgres
+thesaurus_lexize	postgres
+tideq	postgres
+tidge	postgres
+tidgt	postgres
+tidin	postgres
+tidlarger	postgres
+tidle	postgres
+tidlt	postgres
+tidne	postgres
+tidout	postgres
+tidrecv	postgres
+tidsend	postgres
+tidsmaller	postgres
+time	postgres mysql mariadb sqlite duckdb
+time_bucket	duckdb
+time_cmp	postgres
+time_eq	postgres
+time_format	mysql mariadb
+time_ge	postgres
+time_gt	postgres
+time_hash	postgres
+time_hash_extended	postgres
+time_in	postgres
+time_larger	postgres
+time_le	postgres
+time_lt	postgres
+time_mi_interval	postgres
+time_mi_time	postgres
+time_ne	postgres
+time_out	postgres
+time_pl_interval	postgres
+time_recv	postgres
+time_send	postgres
+time_smaller	postgres
+time_support	postgres
+time_to_sec	mysql mariadb
+timedate_pl	postgres
+timediff	mysql mariadb sqlite
+timeofday	postgres
+timestamp	postgres mysql mariadb duckdb
+timestamp_cmp	postgres
+timestamp_cmp_date	postgres
+timestamp_cmp_timestamptz	postgres
+timestamp_eq	postgres
+timestamp_eq_date	postgres
+timestamp_eq_timestamptz	postgres
+timestamp_ge	postgres
+timestamp_ge_date	postgres
+timestamp_ge_timestamptz	postgres
+timestamp_gt	postgres
+timestamp_gt_date	postgres
+timestamp_gt_timestamptz	postgres
+timestamp_hash	postgres
+timestamp_hash_extended	postgres
+timestamp_in	postgres
+timestamp_larger	postgres
+timestamp_le	postgres
+timestamp_le_date	postgres
+timestamp_le_timestamptz	postgres
+timestamp_lt	postgres
+timestamp_lt_date	postgres
+timestamp_lt_timestamptz	postgres
+timestamp_mi	postgres
+timestamp_mi_interval	postgres
+timestamp_ne	postgres
+timestamp_ne_date	postgres
+timestamp_ne_timestamptz	postgres
+timestamp_out	postgres
+timestamp_pl_interval	postgres
+timestamp_recv	postgres
+timestamp_send	postgres
+timestamp_smaller	postgres
+timestamp_sortsupport	postgres
+timestamp_support	postgres
+timestamptypmodin	postgres
+timestamptypmodout	postgres
+timestamptz	postgres
+timestamptz_cmp	postgres
+timestamptz_cmp_date	postgres
+timestamptz_cmp_timestamp	postgres
+timestamptz_eq	postgres
+timestamptz_eq_date	postgres
+timestamptz_eq_timestamp	postgres
+timestamptz_ge	postgres
+timestamptz_ge_date	postgres
+timestamptz_ge_timestamp	postgres
+timestamptz_gt	postgres
+timestamptz_gt_date	postgres
+timestamptz_gt_timestamp	postgres
+timestamptz_in	postgres
+timestamptz_larger	postgres
+timestamptz_le	postgres
+timestamptz_le_date	postgres
+timestamptz_le_timestamp	postgres
+timestamptz_lt	postgres
+timestamptz_lt_date	postgres
+timestamptz_lt_timestamp	postgres
+timestamptz_mi	postgres
+timestamptz_mi_interval	postgres
+timestamptz_ne	postgres
+timestamptz_ne_date	postgres
+timestamptz_ne_timestamp	postgres
+timestamptz_out	postgres
+timestamptz_pl_interval	postgres
+timestamptz_recv	postgres
+timestamptz_send	postgres
+timestamptz_smaller	postgres
+timestamptztypmodin	postgres
+timestamptztypmodout	postgres
+timetypmodin	postgres
+timetypmodout	postgres
+timetz	postgres
+timetz_byte_comparable	duckdb
+timetz_cmp	postgres
+timetz_eq	postgres
+timetz_ge	postgres
+timetz_gt	postgres
+timetz_hash	postgres
+timetz_hash_extended	postgres
+timetz_in	postgres
+timetz_larger	postgres
+timetz_le	postgres
+timetz_lt	postgres
+timetz_mi_interval	postgres
+timetz_ne	postgres
+timetz_out	postgres
+timetz_pl_interval	postgres
+timetz_recv	postgres
+timetz_send	postgres
+timetz_smaller	postgres
+timetzdate_pl	postgres
+timetztypmodin	postgres
+timetztypmodout	postgres
+timezone	postgres duckdb
+timezone_hour	duckdb
+timezone_minute	duckdb
+to_aggregate_state	duckdb
+to_ascii	postgres
+to_base	duckdb
+to_base64	mysql mariadb duckdb
+to_binary	duckdb
+to_centuries	duckdb
+to_char	postgres mariadb
+to_date	postgres
+to_days	mysql mariadb duckdb
+to_decades	duckdb
+to_hex	postgres duckdb
+to_hours	duckdb
+to_json	postgres duckdb
+to_jsonb	postgres
+to_microseconds	duckdb
+to_millennia	duckdb
+to_milliseconds	duckdb
+to_minutes	duckdb
+to_months	duckdb
+to_number	postgres
+to_quarters	duckdb
+to_regclass	postgres
+to_regcollation	postgres
+to_regnamespace	postgres
+to_regoper	postgres
+to_regoperator	postgres
+to_regproc	postgres
+to_regprocedure	postgres
+to_regrole	postgres
+to_regtype	postgres
+to_seconds	mysql mariadb duckdb
+to_timestamp	postgres duckdb
+to_tsquery	postgres
+to_tsvector	postgres
+to_weeks	duckdb
+to_years	duckdb
+total	sqlite
+total_changes	sqlite
+transaction_timestamp	postgres duckdb
+translate	postgres mssql duckdb
+trigger_in	postgres
+trigger_out	postgres
+trim	mysql mariadb sqlite mssql duckdb
+trim_array	postgres
+trim_scale	postgres
+trunc	postgres duckdb
+try_cast	mssql
+try_strptime	duckdb
+ts_debug	postgres
+ts_delete	postgres
+ts_filter	postgres
+ts_headline	postgres
+ts_lexize	postgres
+ts_match_qv	postgres
+ts_match_tq	postgres
+ts_match_tt	postgres
+ts_match_vq	postgres
+ts_parse	postgres
+ts_rank	postgres
+ts_rank_cd	postgres
+ts_rewrite	postgres
+ts_stat	postgres
+ts_token_type	postgres
+ts_typanalyze	postgres
+tsm_handler_in	postgres
+tsm_handler_out	postgres
+tsmatchjoinsel	postgres
+tsmatchsel	postgres
+tsmultirange	postgres
+tsq_mcontained	postgres
+tsq_mcontains	postgres
+tsquery_and	postgres
+tsquery_cmp	postgres
+tsquery_eq	postgres
+tsquery_ge	postgres
+tsquery_gt	postgres
+tsquery_le	postgres
+tsquery_lt	postgres
+tsquery_ne	postgres
+tsquery_not	postgres
+tsquery_or	postgres
+tsquery_phrase	postgres
+tsqueryin	postgres
+tsqueryout	postgres
+tsqueryrecv	postgres
+tsquerysend	postgres
+tsrange	postgres
+tsrange_subdiff	postgres
+tstzmultirange	postgres
+tstzrange	postgres
+tstzrange_subdiff	postgres
+tsvector_cmp	postgres
+tsvector_concat	postgres
+tsvector_eq	postgres
+tsvector_ge	postgres
+tsvector_gt	postgres
+tsvector_le	postgres
+tsvector_lt	postgres
+tsvector_ne	postgres
+tsvector_to_array	postgres
+tsvector_update_trigger	postgres
+tsvector_update_trigger_column	postgres
+tsvectorin	postgres
+tsvectorout	postgres
+tsvectorrecv	postgres
+tsvectorsend	postgres
+txid_current	postgres duckdb
+txid_current_if_assigned	postgres
+txid_current_snapshot	postgres
+txid_snapshot_in	postgres
+txid_snapshot_out	postgres
+txid_snapshot_recv	postgres
+txid_snapshot_send	postgres
+txid_snapshot_xip	postgres
+txid_snapshot_xmax	postgres
+txid_snapshot_xmin	postgres
+txid_status	postgres
+txid_visible_in_snapshot	postgres
+typeof	sqlite duckdb
+ucase	mysql mariadb duckdb
+uhc_to_utf8	postgres
+unbin	duckdb
+unhex	mysql mariadb sqlite duckdb
+unicode	mysql mariadb sqlite mssql duckdb
+union_extract	duckdb
+union_tag	duckdb
+union_value	duckdb
+unique_key_recheck	postgres
+unistr	postgres
+unix_timestamp	mysql mariadb
+unixepoch	sqlite
+unknownin	postgres
+unknownout	postgres
+unknownrecv	postgres
+unknownsend	postgres
+unlikely	sqlite
+unnest	postgres duckdb
+unpivot_list	duckdb
+upper	postgres mysql mariadb sqlite mssql duckdb
+upper_inc	postgres
+upper_inf	postgres
+url_decode	duckdb
+url_encode	duckdb
+user	postgres mysql mariadb mssql duckdb
+utf8_to_big5	postgres
+utf8_to_euc_cn	postgres
+utf8_to_euc_jis_2004	postgres
+utf8_to_euc_jp	postgres
+utf8_to_euc_kr	postgres
+utf8_to_euc_tw	postgres
+utf8_to_gb18030	postgres
+utf8_to_gbk	postgres
+utf8_to_iso8859	postgres
+utf8_to_iso8859_1	postgres
+utf8_to_johab	postgres
+utf8_to_koi8r	postgres
+utf8_to_koi8u	postgres
+utf8_to_shift_jis_2004	postgres
+utf8_to_sjis	postgres
+utf8_to_uhc	postgres
+utf8_to_win	postgres
+uuid	mysql mariadb duckdb
+uuid_cmp	postgres
+uuid_eq	postgres
+uuid_extract_timestamp	duckdb
+uuid_extract_version	duckdb
+uuid_ge	postgres
+uuid_gt	postgres
+uuid_hash	postgres
+uuid_hash_extended	postgres
+uuid_in	postgres
+uuid_le	postgres
+uuid_lt	postgres
+uuid_ne	postgres
+uuid_out	postgres
+uuid_recv	postgres
+uuid_send	postgres
+uuid_sortsupport	postgres
+uuidv4	duckdb
+uuidv7	duckdb
+var_pop	postgres mysql mariadb duckdb
+var_samp	postgres mysql mariadb duckdb
+varbit	postgres
+varbit_in	postgres
+varbit_out	postgres
+varbit_recv	postgres
+varbit_send	postgres
+varbit_support	postgres
+varbitcmp	postgres
+varbiteq	postgres
+varbitge	postgres
+varbitgt	postgres
+varbitle	postgres
+varbitlt	postgres
+varbitne	postgres
+varbittypmodin	postgres
+varbittypmodout	postgres
+varchar	postgres mysql mariadb duckdb
+varchar_support	postgres
+varcharin	postgres
+varcharout	postgres
+varcharrecv	postgres
+varcharsend	postgres
+varchartypmodin	postgres
+varchartypmodout	postgres
+variance	postgres mysql mariadb duckdb
+variant_array_length	duckdb
+variant_bytes_to_variant	duckdb
+variant_comparator	duckdb
+variant_contains	duckdb
+variant_exists	duckdb
+variant_extract	duckdb
+variant_extract_string	duckdb
+variant_group_array	duckdb
+variant_group_object	duckdb
+variant_keys	duckdb
+variant_normalize	duckdb
+variant_to_parquet_variant	duckdb
+variant_type	duckdb
+variant_typeof	duckdb
+vector_type	duckdb
+version	postgres mysql mariadb duckdb
+vertex_extract	duckdb
+void_in	postgres
+void_out	postgres
+void_recv	postgres
+void_send	postgres
+wavg	duckdb
+websearch_to_tsquery	postgres
+week	mysql mariadb duckdb
+weekday	mysql mariadb duckdb
+weekofyear	mysql mariadb duckdb
+weighted_avg	duckdb
+width	postgres
+width_bucket	postgres
+win1250_to_latin2	postgres
+win1250_to_mic	postgres
+win1251_to_iso	postgres
+win1251_to_koi8r	postgres
+win1251_to_mic	postgres
+win1251_to_win866	postgres
+win866_to_iso	postgres
+win866_to_koi8r	postgres
+win866_to_mic	postgres
+win866_to_win1251	postgres
+win_to_utf8	postgres
+window_cume_dist_support	postgres
+window_dense_rank_support	postgres
+window_ntile_support	postgres
+window_percent_rank_support	postgres
+window_rank_support	postgres
+window_row_number_support	postgres
+write_log	duckdb
+xid	postgres mysql
+xid8_larger	postgres
+xid8_smaller	postgres
+xid8cmp	postgres
+xid8eq	postgres
+xid8ge	postgres
+xid8gt	postgres
+xid8in	postgres
+xid8le	postgres
+xid8lt	postgres
+xid8ne	postgres
+xid8out	postgres
+xid8recv	postgres
+xid8send	postgres
+xideq	postgres
+xideqint4	postgres
+xidin	postgres
+xidneq	postgres
+xidneqint4	postgres
+xidout	postgres
+xidrecv	postgres
+xidsend	postgres
+xml	postgres mysql
+xml_in	postgres
+xml_is_well_formed	postgres
+xml_is_well_formed_content	postgres
+xml_is_well_formed_document	postgres
+xml_out	postgres
+xml_recv	postgres
+xml_send	postgres
+xmlagg	postgres
+xmlcomment	postgres
+xmlconcat2	postgres
+xmlexists	postgres duckdb
+xmlvalidate	postgres
+xor	mysql mariadb duckdb
+xpath	postgres
+xpath_exists	postgres
+year	mysql mariadb mssql duckdb
+yearweek	mysql mariadb duckdb
+zeroblob	sqlite

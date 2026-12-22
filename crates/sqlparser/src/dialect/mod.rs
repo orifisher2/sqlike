@@ -1935,6 +1935,13 @@ pub fn dialect_from_str(dialect_name: impl AsRef<str>) -> Option<Box<dyn Dialect
     }
 }
 
+/// varq: `SEMI`, `ANTI` and `ASOF` name join kinds only in the engines that have those joins.
+/// Postgres, MySQL, MariaDB, SQLite and SQL Server read `FROM t semi JOIN u` as `t` aliased
+/// `semi` (measured on each, VA1), so their grammars take the word as an alias.
+pub(crate) fn is_join_kind_alias(kw: &Keyword) -> bool {
+    matches!(kw, Keyword::SEMI | Keyword::ANTI | Keyword::ASOF)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

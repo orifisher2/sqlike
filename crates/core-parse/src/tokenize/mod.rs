@@ -1018,7 +1018,12 @@ const READ_FUNCTIONS: &[&str] = &[
 /// and [`READ_FUNCTIONS`]. Kept only in call position (UR1, D1): `stddev(x)` is engine vocabulary,
 /// while a column named `variance` is the user's.
 fn is_engine_function(name: &str) -> bool {
-    aggregate_somewhere(name) || VOLATILE_FNS.contains(&name) || READ_FUNCTIONS.contains(&name)
+    aggregate_somewhere(name)
+        || VOLATILE_FNS.contains(&name)
+        || READ_FUNCTIONS.contains(&name)
+        // A built-in some engine lacks, which `check` reports there (VA2). Kept only in call
+        // position, so a column of the same name stays hidden.
+        || crate::functions::ported(name)
 }
 
 /// The functions SQL writes without parentheses. sqlparser reads each as a `Function` with no
@@ -1651,6 +1656,15 @@ mod tests {
             "no number sentinel: {}",
             t.payload
         );
+    }
+
+    /// A built-in some engine lacks stays in call position, so the server can report it there
+    /// (VA2). A column of the same name is the user's, and stays hidden.
+    #[test]
+    fn a_ported_function_stays_only_as_a_call() {
+        let t = pg("SELECT initcap(initcap) FROM t");
+        assert!(t.payload.starts_with("SELECT initcap("), "{}", t.payload);
+        assert_eq!(t.payload.matches("initcap").count(), 1, "{}", t.payload);
     }
 
     /// A built-in type name the parser reads as a custom name is public vocabulary and stays, so the
