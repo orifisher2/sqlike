@@ -1024,6 +1024,9 @@ fn is_engine_function(name: &str) -> bool {
         // A built-in some engine lacks, which `check` reports there (VA2). Kept only in call
         // position, so a column of the same name stays hidden.
         || crate::functions::ported(name)
+        // Grouping keywords that the MySQL and SQLite grammars read as calls; `check` reports them
+        // on the engines that refuse them (VA3).
+        || matches!(name, "rollup" | "cube")
 }
 
 /// The functions SQL writes without parentheses. sqlparser reads each as a `Function` with no
@@ -1665,6 +1668,14 @@ mod tests {
         let t = pg("SELECT initcap(initcap) FROM t");
         assert!(t.payload.starts_with("SELECT initcap("), "{}", t.payload);
         assert_eq!(t.payload.matches("initcap").count(), 1, "{}", t.payload);
+    }
+
+    /// `ROLLUP (a)` stays on SQLite, whose grammar reads it as a call, so the server can report it
+    /// there (VA3).
+    #[test]
+    fn rollup_stays_where_the_grammar_reads_a_call() {
+        let t = tokenize("SELECT a FROM t GROUP BY ROLLUP (a)", None, Dialect::Sqlite).unwrap();
+        assert!(t.payload.contains("ROLLUP ("), "{}", t.payload);
     }
 
     /// A built-in type name the parser reads as a custom name is public vocabulary and stays, so the
