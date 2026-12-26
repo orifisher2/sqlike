@@ -95,6 +95,8 @@ impl Category {
             | "literal-unsupported"
             // VA1: another engine's syntax.
             | "syntax-unsupported"
+            // VC1: date and time arithmetic the engine refuses.
+            | "date-arithmetic-unsupported"
             // CT2: a table the query reads has a column type the engine does not have.
             | "unknown-column-type" => Validity,
 

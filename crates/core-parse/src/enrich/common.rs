@@ -2033,6 +2033,12 @@ pub(super) fn rich(f: &Finding) -> Option<Parts> {
             "Use the engine's own form",
         ),
 
+        "date-arithmetic-unsupported" => own_words(
+            f,
+            "This date arithmetic will not run on this engine",
+            "Use the engine's date functions",
+        ),
+
         "qualify-unsupported" => Parts {
             title: "QUALIFY will not run on this engine".into(),
             what: "The query filters window results with QUALIFY.".into(),
